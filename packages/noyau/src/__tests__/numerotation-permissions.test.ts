@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formaterNumero } from "../numerotation-format";
-import { aLaPermission, DROITS_PAR_ROLE, PERMISSIONS } from "../auth/permissions";
+import { aLaPermission, peut } from "../auth/permissions";
 import { motDePasseValide } from "../auth/password";
 
 describe("formaterNumero", () => {
@@ -13,16 +13,21 @@ describe("formaterNumero", () => {
 });
 
 describe("permissions", () => {
-  it("l'administrateur a toutes les permissions", () => {
-    for (const p of PERMISSIONS) expect(aLaPermission("ADMIN", p)).toBe(true);
+  const droitsCommercial = new Set(["tiers.voir", "tiers.gerer"]);
+
+  it("l'administrateur a toujours tous les droits, même sans ligne en base", () => {
+    expect(aLaPermission("ADMIN", new Set(), "nimporte.quoi")).toBe(true);
   });
-  it("seul l'administrateur gère les utilisateurs", () => {
-    const roles = Object.keys(DROITS_PAR_ROLE).filter((r) => aLaPermission(r, "utilisateurs.gerer"));
-    expect(roles).toEqual(["ADMIN"]);
+  it("un rôle n'a que les droits qui lui sont attribués", () => {
+    expect(aLaPermission("COMMERCIAL", droitsCommercial, "tiers.gerer")).toBe(true);
+    expect(aLaPermission("COMMERCIAL", droitsCommercial, "utilisateurs.gerer")).toBe(false);
   });
   it("rôle inconnu ou absent : aucun droit", () => {
-    expect(aLaPermission("PIRATE", "tableau_de_bord.voir")).toBe(false);
-    expect(aLaPermission(undefined, "tableau_de_bord.voir")).toBe(false);
+    expect(aLaPermission("PIRATE", droitsCommercial, "tiers.voir")).toBe(false);
+    expect(aLaPermission(undefined, droitsCommercial, "tiers.voir")).toBe(false);
+  });
+  it("raccourci peut(session, …)", () => {
+    expect(peut({ role: "COMMERCIAL", droits: droitsCommercial }, "tiers.voir")).toBe(true);
   });
 });
 

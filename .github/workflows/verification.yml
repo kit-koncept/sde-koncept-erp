@@ -9,13 +9,18 @@ jobs:
   verifier:
     runs-on: ubuntu-latest
     steps:
+      # Les modules sont des sous-modules Git privés : le secret MODULES_TOKEN
+      # (jeton GitHub en lecture sur les dépôts sde-module-*) permet de les récupérer.
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.MODULES_TOKEN || github.token }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx prisma generate
+      - run: npm run modules:sync -- --verifier
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test

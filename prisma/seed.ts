@@ -2,6 +2,9 @@
 // Relançable sans risque : ne remplace jamais une valeur déjà modifiée.
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { synchroniserDroits } from "../scripts/droits";
+import { MANIFESTES_INSTALLES } from "../src/modules/manifestes.generated";
+import { manifesteSocle } from "../src/modules/socle";
 
 const db = new PrismaClient();
 const annee = new Date().getFullYear();
@@ -73,6 +76,8 @@ async function main() {
     });
     console.log(`Administrateur créé : ${email} (mot de passe provisoire à changer à la 1re connexion)`);
   }
+
+  await synchroniserDroits(db, [manifesteSocle, ...MANIFESTES_INSTALLES]);
 
   console.log("Données initiales en place.");
 }

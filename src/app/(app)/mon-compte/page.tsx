@@ -1,8 +1,8 @@
-import { Bouton, Carte, Champ, EnTetePage, Message } from "@/components/ui";
-import { exigerSession } from "@/lib/auth/current-user";
-import { LIBELLES_ROLES, type RoleCode } from "@/lib/auth/permissions";
-import { db } from "@/lib/db";
-import { texteMessage } from "@/lib/messages";
+import { Bouton, Carte, Champ, EnTetePage, Message } from "@sdek/noyau/ui";
+import { exigerSession } from "@sdek/noyau/auth/current-user";
+import { LIBELLES_ROLES, type RoleCode } from "@sdek/noyau/auth/permissions";
+import { db } from "@sdek/noyau/db";
+import { texteMessage } from "@sdek/noyau/messages";
 import { changerMonMotDePasse } from "./actions";
 
 export default async function PageMonCompte({

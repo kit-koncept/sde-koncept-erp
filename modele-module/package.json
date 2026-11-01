@@ -1,0 +1,13 @@
+{
+  "name": "@sdek/module-__ID__",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Module __NUMERO__ — __NOM__ (plateforme SDE Koncept)",
+  "exports": {
+    ".": "./index.ts",
+    "./manifeste": "./manifeste.ts"
+  },
+  "peerDependencies": {
+    "@sdek/noyau": "*"
+  }
+}

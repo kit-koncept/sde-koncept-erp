@@ -3,7 +3,8 @@ import path from "path";
 
 export default defineConfig({
   test: {
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "packages/*/src/**/*.test.ts", "modules/*/**/*.test.ts"],
+    exclude: ["**/node_modules/**"],
     environment: "node",
   },
   resolve: {

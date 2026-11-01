@@ -1,10 +1,10 @@
-import { Bouton, Carte, Champ, EnTetePage, Liste, Message } from "@/components/ui";
-import { exigerPermission } from "@/lib/auth/current-user";
-import { aLaPermission } from "@/lib/auth/permissions";
-import { db } from "@/lib/db";
-import { texteMessage } from "@/lib/messages";
-import { formatFCFA } from "@/lib/money";
-import { calculerTotaux } from "@/lib/taxes";
+import { Bouton, Carte, Champ, EnTetePage, Liste, Message } from "@sdek/noyau/ui";
+import { exigerPermission } from "@sdek/noyau/auth/current-user";
+import { peut } from "@sdek/noyau/auth/permissions";
+import { db } from "@sdek/noyau/db";
+import { texteMessage } from "@sdek/noyau/messages";
+import { formatFCFA } from "@sdek/noyau/money";
+import { calculerTotaux } from "@sdek/noyau/taxes";
 import { creerTaxe, modifierTaxe } from "./actions";
 
 const ASSIETTES = [
@@ -20,7 +20,7 @@ const SENS = [
 export default async function PageTaxes({ searchParams }: { searchParams: Promise<{ ok?: string; erreur?: string }> }) {
   const session = await exigerPermission("parametres.voir");
   const { ok, erreur } = await searchParams;
-  const peutGerer = aLaPermission(session.role, "parametres.gerer");
+  const peutGerer = peut(session, "parametres.gerer");
   const taxes = await db.taxe.findMany({ orderBy: [{ ordre: "asc" }, { code: "asc" }] });
 
   // Exemple de calcul pour vérifier visuellement le paramétrage.

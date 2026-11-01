@@ -3,11 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { exigerPermission } from "@/lib/auth/current-user";
-import { hacherMotDePasse, motDePasseValide } from "@/lib/auth/password";
-import { ROLES } from "@/lib/auth/permissions";
-import { journaliser } from "@/lib/audit";
+import { db } from "@sdek/noyau/db";
+import { exigerPermission } from "@sdek/noyau/auth/current-user";
+import { hacherMotDePasse, motDePasseValide } from "@sdek/noyau/auth/password";
+import { ROLES } from "@sdek/noyau/auth/permissions";
+import { journaliser } from "@sdek/noyau/audit";
 
 const RETOUR = "/utilisateurs";
 

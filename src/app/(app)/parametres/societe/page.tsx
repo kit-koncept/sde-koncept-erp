@@ -1,15 +1,15 @@
-import { Bouton, Carte, Champ, EnTetePage, Message, ZoneTexte } from "@/components/ui";
-import { exigerPermission } from "@/lib/auth/current-user";
-import { aLaPermission } from "@/lib/auth/permissions";
-import { db } from "@/lib/db";
-import { texteMessage } from "@/lib/messages";
+import { Bouton, Carte, Champ, EnTetePage, Message, ZoneTexte } from "@sdek/noyau/ui";
+import { exigerPermission } from "@sdek/noyau/auth/current-user";
+import { peut } from "@sdek/noyau/auth/permissions";
+import { db } from "@sdek/noyau/db";
+import { texteMessage } from "@sdek/noyau/messages";
 import { enregistrerSociete } from "./actions";
 
 export default async function PageSociete({ searchParams }: { searchParams: Promise<{ ok?: string; erreur?: string }> }) {
   const session = await exigerPermission("parametres.voir");
   const { ok, erreur } = await searchParams;
   const s = await db.societe.findUnique({ where: { id: 1 } });
-  const lectureSeule = !aLaPermission(session.role, "parametres.gerer");
+  const lectureSeule = !peut(session, "parametres.gerer");
   const v = (x: string | null | undefined) => x ?? "";
 
   return (

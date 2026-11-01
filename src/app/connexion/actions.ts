@@ -1,10 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { verifierMotDePasse } from "@/lib/auth/password";
-import { fermerSession, ouvrirSession } from "@/lib/auth/ouvrir-session";
-import { journaliser } from "@/lib/audit";
+import { db } from "@sdek/noyau/db";
+import { verifierMotDePasse } from "@sdek/noyau/auth/password";
+import { fermerSession, ouvrirSession } from "@sdek/noyau/auth/ouvrir-session";
+import { journaliser } from "@sdek/noyau/audit";
 
 function cheminSuiteSur(suite: unknown): string {
   // N'accepte que des chemins internes pour éviter les redirections externes.

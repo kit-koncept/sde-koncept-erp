@@ -1,11 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { exigerSession } from "@/lib/auth/current-user";
-import { hacherMotDePasse, motDePasseValide, verifierMotDePasse } from "@/lib/auth/password";
-import { ouvrirSession } from "@/lib/auth/ouvrir-session";
-import { journaliser } from "@/lib/audit";
+import { db } from "@sdek/noyau/db";
+import { exigerSession } from "@sdek/noyau/auth/current-user";
+import { hacherMotDePasse, motDePasseValide, verifierMotDePasse } from "@sdek/noyau/auth/password";
+import { ouvrirSession } from "@sdek/noyau/auth/ouvrir-session";
+import { journaliser } from "@sdek/noyau/audit";
 
 export async function changerMonMotDePasse(formData: FormData) {
   const session = await exigerSession();

@@ -1,0 +1,97 @@
+# Architecture modulaire
+
+## Principe
+
+```
+kit-koncept/sde-koncept-erp            ← PLATEFORME HÔTE (ce dépôt)
+├── packages/noyau/                    ← @sdek/noyau : boîte à outils commune
+├── src/                               ← socle (module 0) + routeur des modules
+├── prisma/schema/
+│   ├── socle.prisma                   ← tables du socle
+│   ├── modules/<id>/*.prisma          ← COPIES des schémas des modules (générées)
+│   └── migrations/                    ← migrations de toute la base
+├── modules/                           ← un SOUS-MODULE GIT par module
+│   ├── tiers/     → kit-koncept/sde-module-tiers
+│   ├── produits/  → kit-koncept/sde-module-produits
+│   └── …
+└── modele-module/                     ← squelette pour créer un nouveau module
+```
+
+- **Chaque module est un dépôt GitHub indépendant** (`sde-module-<id>`) : ses propres
+  branches, Pull Requests, versions et historique.
+- **La plateforme épingle une version précise** de chaque module (le commit du
+  sous-module). Un travail en cours dans un module ne casse jamais la plateforme.
+- **Brancher un module = l'ajouter dans `modules/`** + `npm run modules:sync`.
+  Menu, tableau de bord, droits et pages apparaissent automatiquement.
+
+## Ce qu'un module contient
+
+| Fichier | Rôle |
+|---|---|
+| `package.json` | Nom `@sdek/module-<id>`, version |
+| `manifeste.ts` | Données pures : id, numéro, nom, version, dépendances, **permissions** (avec rôles par défaut), **menu** |
+| `index.ts` | Manifeste + **routes** : `{ chemin: "clients/:id", permission, Page }` |
+| `pages/`, `actions.ts`… | Pages (composants serveur React) et actions serveur |
+| `prisma/*.prisma` | Modèles de données du module |
+| `CHANGELOG.md` | Historique des versions |
+
+Un module n'importe **que** depuis `@sdek/noyau/*` :
+
+| Import | Contenu |
+|---|---|
+| `@sdek/noyau/db` | Client Prisma |
+| `@sdek/noyau/auth/current-user` | `exigerPermission`, `exigerSession` |
+| `@sdek/noyau/auth/permissions` | `peut(session, code)`, rôles |
+| `@sdek/noyau/audit` | `journaliser` |
+| `@sdek/noyau/taxes` | `calculerTotaux` |
+| `@sdek/noyau/numerotation` | `prochainNumeroDocument` |
+| `@sdek/noyau/money` | `formatFCFA`, `arrondiFCFA` |
+| `@sdek/noyau/ui` | Composants d'interface |
+| `@sdek/noyau/modules` | Types `ManifesteModule`, `ModuleDef`, `PropsPageModule` |
+
+## Comment la plateforme monte un module
+
+1. `npm run modules:sync` lit `modules/*/manifeste.ts`, vérifie la cohérence
+   (id, préfixe des permissions, menu, dépendances), copie les `prisma/*.prisma`
+   dans `prisma/schema/modules/<id>/` et génère `src/modules/installes.generated.ts`.
+2. L'adresse `/<id>/<chemin>` est servie par `src/app/(app)/[module]/[[...chemin]]/page.tsx`,
+   qui retrouve la route, **vérifie la permission**, puis affiche la page.
+3. `npm run modules:droits` enregistre les permissions en base et les attribue aux
+   rôles par défaut. Ensuite l'administrateur ajuste dans **Administration → Droits par rôle**.
+
+## Règles de données entre modules
+
+Prisma exige qu'une relation soit déclarée des deux côtés. Pour que les dépôts
+restent indépendants :
+
+- **Pas de relation Prisma vers un modèle d'un autre module ou du socle.** On stocke
+  l'identifiant (`clientId String`, `creeParId String`) et on vérifie l'existence
+  dans le code (ou on ajoute la contrainte SQL dans la migration de la plateforme).
+- Tables préfixées par le module : `tiers_clients`, `ventes_devis`…
+- Un module qui en utilise un autre le déclare dans `dependances` : la plateforme
+  refuse de se construire si la dépendance n'est pas installée.
+
+## Cycle de vie
+
+| Action | Où | Commandes |
+|---|---|---|
+| Créer un module | plateforme | `npm run module:nouveau -- <id> <n°> "<Nom>" "<Description>"` puis pousser vers le nouveau dépôt |
+| Installer un module | plateforme | `git submodule add https://github.com/kit-koncept/sde-module-<id> modules/<id>` · `npm install` · `npm run modules:sync` · `npm run db:migrate -- --name module_<id>` · `npm run modules:droits` |
+| Travailler sur un module | dépôt du module (dans `modules/<id>/`) | branche, commits, PR **dans le dépôt du module** |
+| Livrer une nouvelle version | plateforme | `cd modules/<id> && git pull` · `cd ../.. && npm run modules:sync` · migration si besoin · PR sur la plateforme |
+| Retirer un module | plateforme | `git submodule deinit modules/<id>` · `git rm modules/<id>` · `npm run modules:sync` · migration |
+
+## Validation
+
+Un module est **validé** quand :
+1. sa PR est fusionnée dans son dépôt, avec la `version` à jour dans `manifeste.ts` et `package.json` (un tag `vX.Y.Z` peut être créé depuis GitHub → Releases) ;
+2. la PR de la plateforme qui épingle cette version est fusionnée ;
+3. la ligne correspondante de `SUIVI.md` est passée à ✅.
+
+## Accès GitHub nécessaires
+
+Les dépôts étant privés, GitHub Actions a besoin d'un jeton pour lire les modules :
+- dans la plateforme : secret `MODULES_TOKEN` ;
+- dans chaque module : secret `PLATEFORME_TOKEN`.
+Un seul jeton « fine-grained » en **lecture seule** (Contents: Read) sur tous les
+dépôts `kit-koncept/sde-*` suffit pour les deux.

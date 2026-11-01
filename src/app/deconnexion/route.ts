@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { NOM_COOKIE_SESSION } from "@/lib/auth/session";
+import { NOM_COOKIE_SESSION } from "@sdek/noyau/auth/session";
 
 // Supprime le cookie de session puis renvoie vers la page de connexion.
 // Utilisé quand un compte est désactivé pendant qu'il est connecté.

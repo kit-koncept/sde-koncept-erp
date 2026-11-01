@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { exigerPermission } from "@/lib/auth/current-user";
-import { journaliser } from "@/lib/audit";
+import { db } from "@sdek/noyau/db";
+import { exigerPermission } from "@sdek/noyau/auth/current-user";
+import { journaliser } from "@sdek/noyau/audit";
 
 const optionnel = z
   .string()

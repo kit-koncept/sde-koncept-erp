@@ -19,7 +19,7 @@ Légende des statuts :
 | # | Module | Dépôt | Statut | Version | PR | Livré le | Validé le | Validé par |
 |---|--------|-------|--------|---------|----|----------|-----------|------------|
 | 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ Validé (1.0) · 👀 1.1 en revue | 1.1.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) | 01/11/2026 | 01/11/2026 (1.0) | Direction |
-| 1 | Tiers : prospects, clients, fournisseurs, contacts | `sde-module-tiers` | ⏳ À faire | | | | | |
+| 1 | Tiers : prospects, clients, fournisseurs, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ⏳ À faire (dépôt créé, squelette 0.1.0) | 0.1.0 | | | | |
 | 2 | Produits & tarifs (achat / vente, nomenclatures) | `sde-module-produits` | ⏳ À faire | | | | | |
 | 3 | Stock (mouvements, valeur, rotation) | `sde-module-stock` | ⏳ À faire | | | | | |
 | 4 | Ventes : devis → commande → acompte → BL → facture | `sde-module-ventes` | ⏳ À faire | | | | | |

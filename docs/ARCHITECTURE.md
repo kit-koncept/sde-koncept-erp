@@ -84,7 +84,7 @@ restent indépendants :
 ## Validation
 
 Un module est **validé** quand :
-1. sa PR est fusionnée dans son dépôt et une version est publiée (tag `vX.Y.Z`) ;
+1. sa PR est fusionnée dans son dépôt, avec la `version` à jour dans `manifeste.ts` et `package.json` (un tag `vX.Y.Z` peut être créé depuis GitHub → Releases) ;
 2. la PR de la plateforme qui épingle cette version est fusionnée ;
 3. la ligne correspondante de `SUIVI.md` est passée à ✅.
 

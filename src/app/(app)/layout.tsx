@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { MenuLateral, type GroupeMenu } from "@/components/menu-lateral";
+import { exigerSession } from "@/lib/auth/current-user";
+import { aLaPermission, LIBELLES_ROLES, type RoleCode } from "@/lib/auth/permissions";
+import { MODULES } from "@/modules/registry";
+import { seDeconnecter } from "../connexion/actions";
+
+export default async function LayoutApplication({ children }: { children: React.ReactNode }) {
+  const session = await exigerSession();
+
+  // Le menu est construit à partir du registre des modules et des droits de l'utilisateur.
+  const groupes: GroupeMenu[] = MODULES.map((m) => ({
+    id: m.id,
+    nom: m.nom,
+    aVenir: m.statut === "a_venir",
+    liens: m.menu.filter((l) => aLaPermission(session.role, l.permission)).map(({ libelle, href }) => ({ libelle, href })),
+  })).filter((g) => g.aVenir || g.liens.length > 0);
+
+  return (
+    <div className="flex min-h-screen flex-col md:flex-row">
+      <aside className="w-full shrink-0 bg-slate-900 text-slate-100 md:w-64">
+        <div className="flex items-center gap-3 px-5 py-4">
+          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-amber-600 font-bold">SK</div>
+          <div>
+            <div className="text-sm font-semibold">SDE Koncept</div>
+            <div className="text-xs text-slate-400">Gestion</div>
+          </div>
+        </div>
+        <MenuLateral groupes={groupes} />
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-end gap-4 border-b border-slate-200 bg-white px-4 py-3 text-sm md:px-6">
+          <Link href="/mon-compte" className="text-slate-700 hover:underline">
+            {session.nom} · {LIBELLES_ROLES[session.role as RoleCode] ?? session.role}
+          </Link>
+          <form action={seDeconnecter}>
+            <button type="submit" className="text-slate-500 hover:text-slate-900">
+              Déconnexion
+            </button>
+          </form>
+        </header>
+        <main className="flex-1 px-4 py-6 md:px-8">{children}</main>
+      </div>
+    </div>
+  );
+}

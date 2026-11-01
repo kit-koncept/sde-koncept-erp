@@ -1,0 +1,146 @@
+// =============================================================================
+// ERP/CRM SDE Koncept — Schéma de base de données
+// Module 0 : SOCLE (plateforme hôte)
+// Les modules suivants ajouteront leurs propres modèles dans ce fichier,
+// chacun dans une section clairement délimitée.
+// Conventions : noms de modèles en français, tables en snake_case,
+// montants en FCFA stockés en Decimal(14,0) (pas de centimes).
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// -----------------------------------------------------------------------------
+// UTILISATEURS & DROITS
+// -----------------------------------------------------------------------------
+
+enum Role {
+  ADMIN       // Tout, y compris paramètres et utilisateurs
+  DIRECTION   // Tout voir, tout valider, pas la gestion technique des comptes
+  COMMERCIAL  // Tiers, devis, commandes
+  COMPTABLE   // Factures, règlements, frais, trésorerie
+  TECHNIQUE   // Chantiers, réunions, photos, stock
+  LECTURE     // Consultation seule
+}
+
+model Utilisateur {
+  id                    String         @id @default(cuid())
+  email                 String         @unique
+  nom                   String
+  telephone             String?
+  motDePasseHash        String         @map("mot_de_passe_hash")
+  role                  Role           @default(LECTURE)
+  actif                 Boolean        @default(true)
+  doitChangerMotDePasse Boolean        @default(true) @map("doit_changer_mot_de_passe")
+  derniereConnexion     DateTime?      @map("derniere_connexion")
+  creeLe                DateTime       @default(now()) @map("cree_le")
+  modifieLe             DateTime       @updatedAt @map("modifie_le")
+  journal               JournalAudit[]
+
+  @@map("utilisateurs")
+}
+
+// -----------------------------------------------------------------------------
+// PARAMÈTRES SOCIÉTÉ (une seule ligne, id = 1)
+// Sert à l'en-tête et au pied de page de tous les documents (courriers,
+// devis, factures, bons de livraison, relances).
+// -----------------------------------------------------------------------------
+
+model Societe {
+  id             Int      @id @default(1)
+  raisonSociale  String   @map("raison_sociale")
+  formeJuridique String?  @map("forme_juridique")
+  nif            String?  // Numéro d'Identification Fiscale
+  rccm           String?  // Registre du Commerce et du Crédit Mobilier
+  adresse        String?
+  boitePostale   String?  @map("boite_postale")
+  ville          String?
+  pays           String   @default("Gabon")
+  telephone      String?
+  email          String?
+  siteWeb        String?  @map("site_web")
+  logoUrl        String?  @map("logo_url")
+  devise         String   @default("XAF") // Franc CFA (BEAC)
+  banque         String?
+  coordonneesBancaires String? @map("coordonnees_bancaires")
+  associes       String?  // Noms et coordonnées des associés (pied de page)
+  mentionsPiedDePage String? @map("mentions_pied_de_page")
+  modifieLe      DateTime @updatedAt @map("modifie_le")
+
+  @@map("societe")
+}
+
+// -----------------------------------------------------------------------------
+// TAXES PARAMÉTRABLES
+// Ex. TVA 18 % et CSS 1 % sur fournitures, TPS 9,5 % sur prestations.
+// Aucun taux n'est écrit en dur dans le code.
+// -----------------------------------------------------------------------------
+
+enum AssietteTaxe {
+  FOURNITURES // S'applique au total HT des fournitures
+  PRESTATIONS // S'applique au total HT main d'œuvre / prestations
+  TOUT        // S'applique au total HT général
+}
+
+enum SensTaxe {
+  AJOUTEE // Ajoutée au montant dû par le client
+  RETENUE // Retenue à la source (déduite du net à payer)
+}
+
+model Taxe {
+  id       Int          @id @default(autoincrement())
+  code     String       @unique // TVA, CSS, TPS…
+  libelle  String
+  taux     Decimal      @db.Decimal(5, 2) // en %, ex. 18.00
+  assiette AssietteTaxe
+  sens     SensTaxe     @default(AJOUTEE)
+  ordre    Int          @default(0) // ordre d'affichage sur les documents
+  actif    Boolean      @default(true)
+
+  @@map("taxes")
+}
+
+// -----------------------------------------------------------------------------
+// NUMÉROTATION DES DOCUMENTS
+// Un compteur par type de document, sans trou ni doublon.
+// Format par défaut : {PREFIXE}-{AAAA}-{NUM} → DEV-2026-0001
+// -----------------------------------------------------------------------------
+
+model SequenceDocument {
+  id                   Int     @id @default(autoincrement())
+  typeDocument         String  @unique @map("type_document") // DEVIS, FACTURE, CLIENT…
+  libelle              String
+  prefixe              String
+  format               String  @default("{PREFIXE}-{AAAA}-{NUM}")
+  longueurNumero       Int     @default(4) @map("longueur_numero")
+  prochainNumero       Int     @default(1) @map("prochain_numero")
+  remiseAZeroAnnuelle  Boolean @default(true) @map("remise_a_zero_annuelle")
+  anneeCourante        Int     @map("annee_courante")
+
+  @@map("sequences_documents")
+}
+
+// -----------------------------------------------------------------------------
+// JOURNAL D'AUDIT : qui a fait quoi, quand
+// -----------------------------------------------------------------------------
+
+model JournalAudit {
+  id            Int          @id @default(autoincrement())
+  date          DateTime     @default(now())
+  utilisateurId String?      @map("utilisateur_id")
+  utilisateur   Utilisateur? @relation(fields: [utilisateurId], references: [id], onDelete: SetNull)
+  action        String       // CREATION, MODIFICATION, SUPPRESSION, CONNEXION…
+  entite        String       // Utilisateur, Societe, Taxe…
+  entiteId      String?      @map("entite_id")
+  details       Json?
+
+  @@index([entite, entiteId])
+  @@index([date])
+  @@map("journal_audit")
+}

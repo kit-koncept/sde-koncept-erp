@@ -15,7 +15,7 @@ Légende des statuts :
 
 | # | Module | Statut | Branche / PR | Livré le | Validé le | Validé par |
 |---|--------|--------|--------------|----------|-----------|------------|
-| 0 | Socle (plateforme hôte) | 👀 En revue | `module/00-socle` | 01/11/2026 | | |
+| 0 | Socle (plateforme hôte) | 👀 En revue | `module/00-socle` · [PR #1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) | 01/11/2026 | | |
 | 1 | Tiers : prospects, clients, fournisseurs, contacts | ⏳ À faire | | | | |
 | 2 | Produits & tarifs (achat / vente, nomenclatures) | ⏳ À faire | | | | |
 | 3 | Stock (mouvements, valeur, rotation) | ⏳ À faire | | | | |

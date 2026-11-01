@@ -4,7 +4,8 @@
 //   - `manifeste.ts` : données pures (id, nom, permissions, menu) — lu par les
 //     scripts de la plateforme sans charger l'interface ;
 //   - `index.ts`     : le manifeste + ses routes (pages React serveur).
-// La plateforme monte les pages d'un module sous /<id>/… (ex. /tiers/clients/42).
+// La plateforme monte les pages d'un module sous /<id>/… (ex. /tiers/clients/42)
+// et ses routes API sous /api/modules/<id>/… (ex. export de fichiers).
 // =============================================================================
 import type { ReactNode } from "react";
 import type { Permission, RoleCode } from "./auth/permissions";
@@ -49,16 +50,26 @@ export type RouteModule = {
   Page: (props: PropsPageModule) => ReactNode | Promise<ReactNode>;
 };
 
-export type ModuleDef = ManifesteModule & { routes: RouteModule[] };
+/**
+ * Point d'accès "fichier" ou données (ex. export Excel/CSV), servi sous
+ * /api/modules/<idModule>/<chemin>. Renvoie une Response (fichier, JSON…).
+ */
+export type RouteApi = {
+  chemin: string;
+  permission: Permission;
+  GET: (ctx: { params: Record<string, string>; searchParams: URLSearchParams; session: SessionUtilisateur }) => Response | Promise<Response>;
+};
+
+export type ModuleDef = ManifesteModule & { routes: RouteModule[]; api?: RouteApi[] };
 
 /**
  * Trouve la route correspondant aux segments d'URL.
  * Les segments ":nom" capturent une valeur ; les segments fixes sont prioritaires.
  */
-export function trouverRoute(
-  routes: RouteModule[],
+export function trouverRoute<R extends { chemin: string }>(
+  routes: R[],
   segments: string[],
-): { route: RouteModule; params: Record<string, string> } | null {
+): { route: R; params: Record<string, string> } | null {
   const candidates = routes
     .map((route) => ({ route, motif: route.chemin.split("/").filter(Boolean) }))
     .filter(({ motif }) => motif.length === segments.length)

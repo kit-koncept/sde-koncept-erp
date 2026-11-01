@@ -1,0 +1,55 @@
+# Module 1 — Tiers
+
+Dépôt : [kit-koncept/sde-module-tiers](https://github.com/kit-koncept/sde-module-tiers) ·
+monté dans `modules/tiers` · version **1.0.0**
+
+## Rôle
+Base de tous les partenaires de SDE Koncept : **prospects**, **clients** et
+**fournisseurs**, avec leurs contacts, leurs sites et l'historique des échanges.
+Les modules Ventes et Achats s'appuieront sur ces fiches.
+
+## Pages
+| Page | Adresse | Droit |
+|---|---|---|
+| Vue d'ensemble | `/tiers` | `tiers.voir` |
+| Prospects / Clients / Fournisseurs | `/tiers/prospects`, `/tiers/clients`, `/tiers/fournisseurs` | `tiers.voir` |
+| Nouvelle fiche | `/tiers/nouveau?nature=PROSPECT\|CLIENT\|FOURNISSEUR` | `tiers.gerer` ou `tiers.fournisseurs` |
+| Fiche | `/tiers/fiches/<id>` | `tiers.voir` (modifier : selon la nature) |
+| Modifier | `/tiers/fiches/<id>/modifier` | `tiers.gerer` ou `tiers.fournisseurs` |
+| Export Excel | `/api/modules/tiers/export/<liste>` | `tiers.exporter` |
+
+## Droits par défaut
+| Droit | Direction | Commercial | Comptabilité | Technique | Consultation |
+|---|:-:|:-:|:-:|:-:|:-:|
+| `tiers.voir` — consulter | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `tiers.gerer` — prospects et clients | ✔ | ✔ | | | |
+| `tiers.fournisseurs` — fournisseurs | ✔ | | ✔ | | |
+| `tiers.exporter` — export Excel | ✔ | | ✔ | | |
+
+L'administrateur a tous les droits ; tout est ajustable dans *Administration → Droits par rôle*.
+
+## Données
+| Table | Contenu |
+|---|---|
+| `tiers_fiches` | Une fiche par tiers (nature, numéro, identité, coordonnées, prospection, conditions, commercial) |
+| `tiers_contacts` | Personnes de contact (un principal) |
+| `tiers_sites` | Sites / adresses (siège, chantiers, dépôts) avec GPS |
+| `tiers_echanges` | Historique : appels, emails, RDV, visites, notes ; relances datées |
+
+Les utilisateurs (commercial, auteur) sont référencés par identifiant, sans lien
+Prisma vers le socle (règle d'indépendance des modules).
+
+## Règles de gestion
+- **Numérotation** : `PRO-00001`, `CLI-00001`, `FOU-00001` (réglable dans *Numérotation*), attribuée dans la transaction de création.
+- **Conversion prospect → client** : la même fiche change de nature, reçoit un numéro client ;
+  l'ancien numéro est conservé (`ex-PRO-…`), une note est ajoutée à l'historique, tous les contacts,
+  sites et échanges sont gardés.
+- **Statut prospect** : « Nouveau » à la création ; passe automatiquement à « Contacté » au premier échange (hors note interne).
+- **Doublons** : signalés sur la fiche quand une autre fiche a le même nom normalisé
+  (« Ets Ndong & Fils SARL » = « ETS NDONG ET FILS »), le même NIF ou le même email.
+- **Relances** : un échange peut porter une date de relance ; la vue d'ensemble liste
+  les relances en retard (rouge) et des 7 prochains jours.
+- **Heure** : les dates saisies sont interprétées à l'heure du Gabon (UTC+1).
+- **Archivage** plutôt que suppression : une fiche archivée sort des listes mais reste consultable.
+- **Journal** : création, modification (champs avant / après), conversion, archivage, contacts,
+  sites, échanges, exports.

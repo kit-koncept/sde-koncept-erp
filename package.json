@@ -5,7 +5,7 @@
   "description": "ERP/CRM SDE Koncept — plateforme hôte modulaire (Next.js + PostgreSQL)",
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "npm run modules:sync -- --verifier && prisma generate && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -13,13 +13,19 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "modules:sync": "tsx scripts/modules-sync.ts",
+    "modules:droits": "tsx scripts/modules-droits.ts",
+    "postinstall": "prisma generate",
+    "module:nouveau": "tsx scripts/nouveau-module.ts"
   },
   "prisma": {
+    "schema": "prisma/schema",
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.10.0",
+    "@sdek/noyau": "*",
     "bcryptjs": "^3.0.2",
     "jose": "^6.0.11",
     "next": "^15.3.0",
@@ -41,5 +47,9 @@
     "tsx": "^4.19.0",
     "typescript": "^5.8.0",
     "vitest": "^3.2.0"
-  }
+  },
+  "workspaces": [
+    "packages/*",
+    "modules/*"
+  ]
 }

@@ -1,0 +1,15 @@
+// =============================================================================
+// Module __NUMERO__ — __NOM__ : modèles de données
+// Ce fichier est copié dans la plateforme par `npm run modules:sync`.
+// Règles :
+//   - préfixer les tables par le module : @@map("__PERM___…") ;
+//   - pas de relation Prisma vers un modèle d'un AUTRE module ou du socle
+//     (Prisma exige alors une modification des deux côtés) : stocker l'identifiant
+//     (ex. `creeParId String`) ; l'intégrité est contrôlée dans le code.
+// =============================================================================
+
+// model Exemple {
+//   id    Int    @id @default(autoincrement())
+//   nom   String
+//   @@map("__PERM___exemples")
+// }

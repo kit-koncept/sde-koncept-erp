@@ -1,5 +1,5 @@
-import { Bouton, Champ, Message } from "@/components/ui";
-import { texteMessage } from "@/lib/messages";
+import { Bouton, Champ, Message } from "@sdek/noyau/ui";
+import { texteMessage } from "@sdek/noyau/messages";
 import { seConnecter } from "./actions";
 
 export default async function PageConnexion({

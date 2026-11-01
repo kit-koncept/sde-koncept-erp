@@ -144,3 +144,27 @@ model JournalAudit {
   @@index([date])
   @@map("journal_audit")
 }
+
+// -----------------------------------------------------------------------------
+// DROITS : permissions déclarées par les modules, attribuées aux rôles.
+// Remplies par `npm run modules:droits` (et par le seed). L'administrateur
+// a toujours tous les droits, sans ligne dans `droits_roles`.
+// -----------------------------------------------------------------------------
+
+model Permission {
+  code     String      @id // "<module>.<action>", ex. "tiers.gerer"
+  libelle  String
+  module   String      // identifiant du module qui la déclare
+  droits   DroitRole[]
+
+  @@map("permissions")
+}
+
+model DroitRole {
+  role           Role
+  permissionCode String     @map("permission_code")
+  permission     Permission @relation(fields: [permissionCode], references: [code], onDelete: Cascade)
+
+  @@id([role, permissionCode])
+  @@map("droits_roles")
+}

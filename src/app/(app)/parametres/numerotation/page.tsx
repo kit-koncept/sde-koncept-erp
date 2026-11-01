@@ -1,15 +1,15 @@
-import { Bouton, Carte, EnTetePage, Message, Tableau } from "@/components/ui";
-import { exigerPermission } from "@/lib/auth/current-user";
-import { aLaPermission } from "@/lib/auth/permissions";
-import { db } from "@/lib/db";
-import { texteMessage } from "@/lib/messages";
-import { formaterNumero } from "@/lib/numerotation-format";
+import { Bouton, Carte, EnTetePage, Message, Tableau } from "@sdek/noyau/ui";
+import { exigerPermission } from "@sdek/noyau/auth/current-user";
+import { peut } from "@sdek/noyau/auth/permissions";
+import { db } from "@sdek/noyau/db";
+import { texteMessage } from "@sdek/noyau/messages";
+import { formaterNumero } from "@sdek/noyau/numerotation-format";
 import { modifierSequence } from "./actions";
 
 export default async function PageNumerotation({ searchParams }: { searchParams: Promise<{ ok?: string; erreur?: string }> }) {
   const session = await exigerPermission("parametres.voir");
   const { ok, erreur } = await searchParams;
-  const peutGerer = aLaPermission(session.role, "parametres.gerer");
+  const peutGerer = peut(session, "parametres.gerer");
   const sequences = await db.sequenceDocument.findMany({ orderBy: { libelle: "asc" } });
   const annee = new Date().getFullYear();
 

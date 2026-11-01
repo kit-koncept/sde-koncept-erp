@@ -1,8 +1,8 @@
-import { Badge, Bouton, Carte, Champ, EnTetePage, Liste, Message, Tableau } from "@/components/ui";
-import { exigerPermission } from "@/lib/auth/current-user";
-import { LIBELLES_ROLES, ROLES, type RoleCode } from "@/lib/auth/permissions";
-import { db } from "@/lib/db";
-import { texteMessage } from "@/lib/messages";
+import { Badge, Bouton, Carte, Champ, EnTetePage, Liste, Message, Tableau } from "@sdek/noyau/ui";
+import { exigerPermission } from "@sdek/noyau/auth/current-user";
+import { LIBELLES_ROLES, ROLES, type RoleCode } from "@sdek/noyau/auth/permissions";
+import { db } from "@sdek/noyau/db";
+import { texteMessage } from "@sdek/noyau/messages";
 import { basculerActivation, creerUtilisateur, modifierRole, reinitialiserMotDePasse } from "./actions";
 
 const OPTIONS_ROLES = ROLES.map((r) => ({ valeur: r, libelle: LIBELLES_ROLES[r] }));

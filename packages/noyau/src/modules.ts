@@ -1,0 +1,96 @@
+// =============================================================================
+// CONTRAT D'UN MODULE
+// Chaque module (dépôt GitHub séparé) exporte :
+//   - `manifeste.ts` : données pures (id, nom, permissions, menu) — lu par les
+//     scripts de la plateforme sans charger l'interface ;
+//   - `index.ts`     : le manifeste + ses routes (pages React serveur).
+// La plateforme monte les pages d'un module sous /<id>/… (ex. /tiers/clients/42).
+// =============================================================================
+import type { ReactNode } from "react";
+import type { Permission, RoleCode } from "./auth/permissions";
+import type { SessionUtilisateur } from "./auth/current-user";
+
+export type DeclarationPermission = {
+  code: Permission; // "<idModule>.<action>"
+  libelle: string;
+  /** Rôles qui reçoivent ce droit à l'installation (l'admin a toujours tout). */
+  rolesParDefaut: RoleCode[];
+};
+
+export type EntreeMenu = {
+  libelle: string;
+  href: string; // chemin absolu, ex. "/tiers/clients"
+  permission: Permission;
+};
+
+export type ManifesteModule = {
+  id: string; // minuscules, sert de préfixe d'URL et de permissions
+  numero: number;
+  nom: string;
+  description: string;
+  version: string;
+  /** Identifiants des modules requis (ex. ventes → ["tiers", "produits"]). */
+  dependances?: string[];
+  permissions: DeclarationPermission[];
+  menu: EntreeMenu[];
+};
+
+export type PropsPageModule = {
+  params: Record<string, string>;
+  searchParams: Record<string, string | undefined>;
+  session: SessionUtilisateur;
+};
+
+export type RouteModule = {
+  /** Chemin relatif au module : "" (accueil), "clients", "clients/:id"… */
+  chemin: string;
+  permission: Permission;
+  titre?: string;
+  Page: (props: PropsPageModule) => ReactNode | Promise<ReactNode>;
+};
+
+export type ModuleDef = ManifesteModule & { routes: RouteModule[] };
+
+/**
+ * Trouve la route correspondant aux segments d'URL.
+ * Les segments ":nom" capturent une valeur ; les segments fixes sont prioritaires.
+ */
+export function trouverRoute(
+  routes: RouteModule[],
+  segments: string[],
+): { route: RouteModule; params: Record<string, string> } | null {
+  const candidates = routes
+    .map((route) => ({ route, motif: route.chemin.split("/").filter(Boolean) }))
+    .filter(({ motif }) => motif.length === segments.length)
+    // Les routes avec le moins de segments variables passent en premier.
+    .sort((a, b) => a.motif.filter((s) => s.startsWith(":")).length - b.motif.filter((s) => s.startsWith(":")).length);
+
+  for (const { route, motif } of candidates) {
+    const params: Record<string, string> = {};
+    const ok = motif.every((m, i) => {
+      if (m.startsWith(":")) {
+        params[m.slice(1)] = segments[i];
+        return true;
+      }
+      return m === segments[i];
+    });
+    if (ok) return { route, params };
+  }
+  return null;
+}
+
+/** Contrôles de cohérence d'un manifeste ; renvoie la liste des problèmes. */
+export function verifierManifeste(m: ManifesteModule, routesReservees: string[] = []): string[] {
+  const erreurs: string[] = [];
+  if (!/^[a-z][a-z0-9-]*$/.test(m.id)) erreurs.push(`id « ${m.id} » invalide (minuscules, chiffres, tirets).`);
+  if (routesReservees.includes(m.id)) erreurs.push(`id « ${m.id} » réservé par la plateforme.`);
+  for (const p of m.permissions) {
+    if (!p.code.startsWith(`${m.id.replace(/-/g, "_")}.`)) erreurs.push(`permission « ${p.code} » doit commencer par « ${m.id.replace(/-/g, "_")}. ».`);
+  }
+  const codes = new Set(m.permissions.map((p) => p.code));
+  for (const e of m.menu) {
+    if (!codes.has(e.permission)) erreurs.push(`menu « ${e.libelle} » : permission « ${e.permission} » non déclarée.`);
+    if (!e.href.startsWith(`/${m.id}`)) erreurs.push(`menu « ${e.libelle} » : le lien doit commencer par /${m.id}.`);
+  }
+  return erreurs;
+}

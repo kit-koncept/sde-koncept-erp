@@ -14,6 +14,7 @@ société, taxes, numérotation des documents, journal d'activité, registre des
 | Taxes | `/parametres/taxes` | idem |
 | Numérotation | `/parametres/numerotation` | idem |
 | Utilisateurs | `/utilisateurs` | `utilisateurs.gerer` |
+| Droits par rôle | `/parametres/droits` | `utilisateurs.gerer` |
 | Journal d'activité | `/journal` | `journal.voir` |
 
 ## Rôles et droits
@@ -26,10 +27,13 @@ société, taxes, numérotation des documents, journal d'activité, registre des
 | Gérer les utilisateurs | ✔ | | | | | |
 | Journal d'activité | ✔ | ✔ | | | | |
 
-Chaque module suivant ajoutera ses propres droits à ce tableau.
+Ce sont les droits **par défaut**. Depuis la v1.1, les droits sont enregistrés en base
+(tables `permissions` et `droits_roles`) : chaque module déclare les siens dans son
+manifeste, et l'administrateur les ajuste dans **Droits par rôle**.
 
 ## Tables
-`utilisateurs`, `societe` (1 ligne), `taxes`, `sequences_documents`, `journal_audit`.
+`utilisateurs`, `societe` (1 ligne), `taxes`, `sequences_documents`, `journal_audit`,
+`permissions`, `droits_roles`.
 
 ## Règles de gestion
 - **Sécurité** : mot de passe ≥ 8 caractères avec lettre et chiffre, chiffré (bcrypt).
@@ -44,7 +48,7 @@ Chaque module suivant ajoutera ses propres droits à ce tableau.
 - **Journal** : connexion, échec de connexion, création, modification,
   (dés)activation, changement de mot de passe — avec l'auteur et le détail avant/après.
 
-## API interne pour les modules suivants
+## API du noyau pour les modules (`@sdek/noyau/*`)
 ```ts
 exigerPermission("tiers.gerer")                 // dans chaque page / action
 prochainNumeroDocument("DEVIS", tx)             // "DEV-2026-0001"
@@ -52,3 +56,8 @@ calculerTotaux({ fournituresHT, prestationsHT }, taxes)
 formatFCFA(1234567)                             // "1 234 567 FCFA"
 journaliser({ utilisateurId, action, entite, entiteId, details })
 ```
+
+## Historique
+- **1.0.0** (01/11/2026) — Première livraison, validée.
+- **1.1.0** (01/11/2026) — Architecture modulaire : noyau `@sdek/noyau`, modules en
+  dépôts séparés, routeur des modules, droits par rôle en base et page d'administration.

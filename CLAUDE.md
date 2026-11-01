@@ -1,16 +1,21 @@
-# Consignes pour Claude — ERP/CRM SDE Koncept
+# Consignes pour Claude — ERP/CRM SDE Koncept (plateforme hôte)
 
 - Langue : code métier, interface, commits et documentation en **français**.
-- Méthode : un module à la fois, sur une branche `module/NN-nom`, livré par Pull Request.
-  Ne jamais commencer un module tant que le précédent n'est pas marqué ✅ dans `SUIVI.md`.
+- Architecture : lire `docs/ARCHITECTURE.md`. Ce dépôt = plateforme + noyau
+  (`packages/noyau`) + socle. **Chaque module métier = un dépôt `sde-module-<id>`**
+  monté en sous-module dans `modules/<id>`. Ne jamais coder un module métier dans `src/`.
+- Méthode : un module à la fois. Ne jamais commencer un module tant que le
+  précédent n'est pas marqué ✅ dans `SUIVI.md`.
+- Travail sur un module : branche + PR **dans le dépôt du module** ; puis PR sur la
+  plateforme pour épingler la nouvelle version (`npm run modules:sync` + migration).
 - À chaque livraison : mettre à jour `SUIVI.md` (statut, contenu livré, vérifications,
-  checklist de validation) et créer `docs/modules/NN-nom.md`.
+  checklist de validation), `docs/modules/NN-nom.md` et le `CHANGELOG.md` du module.
 - Montants en FCFA : entiers, `Decimal(14,0)` en base, `formatFCFA` à l'affichage.
-  Aucun taux de taxe ni format de numéro en dur : utiliser `calculerTotaux` et
+  Aucun taux de taxe ni format de numéro en dur : `calculerTotaux` et
   `prochainNumeroDocument` (dans la transaction de création).
-- Sécurité : chaque page ET chaque action serveur commence par `exigerPermission(...)`.
-  Toute écriture métier est tracée avec `journaliser(...)`.
-- Nouveau module : suivre « Ajouter un module » dans `README.md` et l'enregistrer
-  dans `src/modules/registry.ts`.
-- Avant de livrer : `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`,
-  puis un parcours réel dans le navigateur.
+- Sécurité : chaque route de module déclare sa permission ; chaque action serveur
+  commence par `exigerPermission(...)`. Toute écriture métier passe par `journaliser(...)`.
+- Données : pas de relation Prisma entre modules (stocker l'identifiant), tables
+  préfixées par l'id du module.
+- Avant de livrer : `npm run modules:sync`, `npm test`, `npm run typecheck`,
+  `npm run lint`, `npm run build`, puis un parcours réel dans le navigateur.

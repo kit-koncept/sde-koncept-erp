@@ -1,14 +1,18 @@
 # ERP/CRM SDE Koncept
 
 Application de gestion de SDE Koncept (BTP) : CRM, ventes, stock, achats, frais,
-trésorerie, marges, chantiers. Construite **module par module** sur une plateforme hôte.
+trésorerie, marges, chantiers.
 
-👉 L'avancement et les validations sont suivis dans **[SUIVI.md](./SUIVI.md)**.
+Ce dépôt est la **plateforme hôte**. Chaque module métier vit dans **son propre dépôt
+GitHub** (`sde-module-<id>`) et se branche dans `modules/` comme sous-module Git.
+
+👉 Avancement et validations : **[SUIVI.md](./SUIVI.md)** ·
+Fonctionnement des modules : **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)**
 
 ## Technologies
 
 - [Next.js 15](https://nextjs.org) (App Router, TypeScript, actions serveur)
-- PostgreSQL + [Prisma](https://www.prisma.io) (schéma : `prisma/schema.prisma`)
+- PostgreSQL + [Prisma](https://www.prisma.io) (schéma : `prisma/schema/`)
 - Tailwind CSS 4
 - Vitest (tests)
 
@@ -17,10 +21,12 @@ trésorerie, marges, chantiers. Construite **module par module** sur une platefo
 Prérequis : Node.js 20 ou plus, PostgreSQL 14 ou plus.
 
 ```bash
+git clone --recurse-submodules https://github.com/kit-koncept/sde-koncept-erp
+cd sde-koncept-erp
 npm install
 cp .env.example .env          # puis renseigner DATABASE_URL et AUTH_SECRET
 npm run db:migrate            # crée les tables
-npm run db:seed               # société, taxes, numérotation, 1er administrateur
+npm run db:seed               # société, taxes, numérotation, droits, 1er administrateur
 npm run dev                   # http://localhost:3000
 ```
 
@@ -37,32 +43,38 @@ Première connexion : l'email et le mot de passe définis par `SEED_ADMIN_EMAIL`
 | `npm run lint` | Vérification du style |
 | `npm run build` | Compilation de production |
 | `npm run db:studio` | Explorer la base dans le navigateur |
+| `npm run modules:sync` | Brancher les modules présents dans `modules/` |
+| `npm run modules:droits` | Enregistrer les droits des modules en base |
+| `npm run module:nouveau` | Créer un nouveau module à partir du modèle |
 
 ## Organisation du code
 
 ```
-prisma/schema.prisma      Modèle de données (une section par module)
-prisma/seed.ts            Données initiales
-src/modules/registry.ts   Registre des modules (menu, statut actif / à venir)
-src/lib/auth/             Session, mots de passe, rôles et permissions
-src/lib/taxes.ts          Moteur de calcul des taxes (paramétrable)
-src/lib/numerotation.ts   Numéros de documents sans trou ni doublon
-src/lib/audit.ts          Journal d'activité
-src/components/ui/        Composants d'interface communs
-src/app/(app)/…           Pages de l'application (protégées)
-docs/modules/             Documentation de chaque module
+packages/noyau/           @sdek/noyau : base, sécurité, droits, taxes, numérotation, journal, UI
+src/app/(app)/…           Pages du socle (paramètres, utilisateurs, droits, journal)
+src/app/(app)/[module]/   Routeur : sert les pages des modules sous /<id>/…
+src/modules/              Manifeste du socle, catalogue des modules, registre
+modules/<id>/             Modules (sous-modules Git, un dépôt chacun)
+modele-module/            Squelette d'un nouveau module
+prisma/schema/            Schéma (socle + copies des modules) et migrations
+scripts/                  Synchronisation des modules, droits, création de module
+docs/                     Architecture et documentation de chaque module
 ```
 
 ## Ajouter un module
 
-1. Modèles Prisma dans une section dédiée de `prisma/schema.prisma`, puis `npm run db:migrate`.
-2. Permissions dans `src/lib/auth/permissions.ts` (et leur attribution par rôle).
-3. Pages sous `src/app/(app)/<module>/` ; chaque page et action appelle `exigerPermission(...)`.
-4. Entrées de menu et statut `"actif"` dans `src/modules/registry.ts`.
-5. Tests, doc dans `docs/modules/`, mise à jour de `SUIVI.md`, Pull Request pour revue.
+Voir le détail dans [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md). En résumé :
+
+```bash
+git submodule add https://github.com/kit-koncept/sde-module-<id> modules/<id>
+npm install && npm run modules:sync
+npm run db:migrate -- --name module_<id>
+npm run modules:droits
+```
 
 ## Workflow Git
 
-- `main` ne contient que des modules **validés**.
-- Chaque module est développé sur une branche `module/NN-nom` et livré par Pull Request.
+- `main` (plateforme et modules) ne contient que du travail **validé**.
+- Un module se développe dans **son dépôt**, sur une branche, et se livre par Pull Request.
+- Une fois validé, la plateforme épingle sa nouvelle version (PR sur la plateforme).
 - Davy relit, teste avec la checklist de `SUIVI.md`, puis fusionne.

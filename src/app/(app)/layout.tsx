@@ -1,20 +1,22 @@
 import Link from "next/link";
-import { MenuLateral, type GroupeMenu } from "@/components/menu-lateral";
-import { exigerSession } from "@/lib/auth/current-user";
-import { aLaPermission, LIBELLES_ROLES, type RoleCode } from "@/lib/auth/permissions";
-import { MODULES } from "@/modules/registry";
+import { MenuLateral, type GroupeMenu } from "@sdek/noyau/ui/menu-lateral";
+import { exigerSession } from "@sdek/noyau/auth/current-user";
+import { LIBELLES_ROLES, peut, type RoleCode } from "@sdek/noyau/auth/permissions";
+import { tousLesModules } from "@/modules/registry";
 import { seDeconnecter } from "../connexion/actions";
 
 export default async function LayoutApplication({ children }: { children: React.ReactNode }) {
   const session = await exigerSession();
 
   // Le menu est construit à partir du registre des modules et des droits de l'utilisateur.
-  const groupes: GroupeMenu[] = MODULES.map((m) => ({
-    id: m.id,
-    nom: m.nom,
-    aVenir: m.statut === "a_venir",
-    liens: m.menu.filter((l) => aLaPermission(session.role, l.permission)).map(({ libelle, href }) => ({ libelle, href })),
-  })).filter((g) => g.aVenir || g.liens.length > 0);
+  const groupes: GroupeMenu[] = tousLesModules()
+    .map((m) => ({
+      id: m.id,
+      nom: m.nom,
+      aVenir: m.statut === "a_venir",
+      liens: m.menu.filter((l) => peut(session, l.permission)).map(({ libelle, href }) => ({ libelle, href })),
+    }))
+    .filter((g) => g.aVenir || g.liens.length > 0);
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { NOM_COOKIE_SESSION, verifierSession } from "@/lib/auth/session";
+import { NOM_COOKIE_SESSION, verifierSession } from "@sdek/noyau/auth/session";
 
 // Première barrière : toute page hors /connexion exige une session valide.
 // Les droits fins (permissions) sont vérifiés dans chaque page / action.

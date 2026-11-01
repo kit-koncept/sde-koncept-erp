@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Carte, EnTetePage, Tableau } from "@/components/ui";
-import { exigerPermission } from "@/lib/auth/current-user";
-import { db } from "@/lib/db";
+import { Carte, EnTetePage, Tableau } from "@sdek/noyau/ui";
+import { exigerPermission } from "@sdek/noyau/auth/current-user";
+import { db } from "@sdek/noyau/db";
 
 const PAR_PAGE = 50;
 const dateFr = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "medium", timeZone: "Africa/Libreville" });

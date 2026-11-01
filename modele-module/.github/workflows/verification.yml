@@ -1,0 +1,41 @@
+# Vérifie ce module DANS la plateforme (dernière version de main).
+# Nécessite le secret PLATEFORME_TOKEN : jeton GitHub (fine-grained) avec accès
+# en lecture aux dépôts kit-koncept/sde-koncept-erp et aux modules.
+name: Vérification du module
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Plateforme
+        uses: actions/checkout@v4
+        with:
+          repository: kit-koncept/sde-koncept-erp
+          token: ${{ secrets.PLATEFORME_TOKEN }}
+          submodules: recursive
+          path: plateforme
+      - name: Ce module (version à tester)
+        run: rm -rf plateforme/modules/__ID__
+      - uses: actions/checkout@v4
+        with:
+          path: plateforme/modules/__ID__
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: plateforme
+        run: |
+          npm ci || npm install
+          npm run modules:sync
+          npx prisma generate
+          npm run typecheck
+          npm run lint
+          npm test
+          npm run build
+        env:
+          DATABASE_URL: postgresql://x:x@localhost:5432/x
+          AUTH_SECRET: cle-de-test-uniquement-pour-la-compilation-ci

@@ -11,7 +11,8 @@ export type ActionAudit =
   | "SUPPRESSION"
   | "ACTIVATION"
   | "DESACTIVATION"
-  | "CHANGEMENT_MOT_DE_PASSE";
+  | "CHANGEMENT_MOT_DE_PASSE"
+  | "EXPORT";
 
 /** Trace une action. Ne bloque jamais l'action métier en cas d'erreur. */
 export async function journaliser(params: {

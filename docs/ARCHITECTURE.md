@@ -30,7 +30,7 @@ kit-koncept/sde-koncept-erp            ← PLATEFORME HÔTE (ce dépôt)
 |---|---|
 | `package.json` | Nom `@sdek/module-<id>`, version |
 | `manifeste.ts` | Données pures : id, numéro, nom, version, dépendances, **permissions** (avec rôles par défaut), **menu** |
-| `index.ts` | Manifeste + **routes** : `{ chemin: "clients/:id", permission, Page }` |
+| `index.ts` | Manifeste + **routes** : `{ chemin: "clients/:id", permission, Page }` et, au besoin, **routes API** (`api`) pour les fichiers (export Excel…) |
 | `pages/`, `actions.ts`… | Pages (composants serveur React) et actions serveur |
 | `prisma/*.prisma` | Modèles de données du module |
 | `CHANGELOG.md` | Historique des versions |
@@ -56,7 +56,8 @@ Un module n'importe **que** depuis `@sdek/noyau/*` :
    dans `prisma/schema/modules/<id>/` et génère `src/modules/installes.generated.ts`.
 2. L'adresse `/<id>/<chemin>` est servie par `src/app/(app)/[module]/[[...chemin]]/page.tsx`,
    qui retrouve la route, **vérifie la permission**, puis affiche la page.
-3. `npm run modules:droits` enregistre les permissions en base et les attribue aux
+3. Les routes API d'un module sont servies sous `/api/modules/<id>/<chemin>` (même contrôle de droit).
+4. `npm run modules:droits` enregistre les permissions en base et les attribue aux
    rôles par défaut. Ensuite l'administrateur ajuste dans **Administration → Droits par rôle**.
 
 ## Règles de données entre modules
@@ -68,6 +69,7 @@ restent indépendants :
   l'identifiant (`clientId String`, `creeParId String`) et on vérifie l'existence
   dans le code (ou on ajoute la contrainte SQL dans la migration de la plateforme).
 - Tables préfixées par le module : `tiers_clients`, `ventes_devis`…
+- Un module peut **lire** les tables du socle (ex. liste des utilisateurs) via `@sdek/noyau/db`, sans jamais y écrire.
 - Un module qui en utilise un autre le déclare dans `dependances` : la plateforme
   refuse de se construire si la dépendance n'est pas installée.
 

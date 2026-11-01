@@ -1,0 +1,164 @@
+// COPIE de modules/tiers/prisma/tiers.prisma — générée par `npm run modules:sync`.
+// Modifier le fichier d'origine dans le dépôt du module, pas celui-ci.
+
+// =============================================================================
+// Module 1 — Tiers : prospects, clients, fournisseurs, contacts, sites, échanges
+// Copié dans la plateforme par `npm run modules:sync`.
+// Pas de relation Prisma vers le socle : les utilisateurs sont référencés par
+// leur identifiant (commercialId, creeParId, auteurId).
+// =============================================================================
+
+enum TiersNature {
+  PROSPECT
+  CLIENT
+  FOURNISSEUR
+}
+
+enum TiersTypePersonne {
+  ENTREPRISE
+  ADMINISTRATION // État, collectivité, établissement public
+  PARTICULIER
+}
+
+enum TiersStatutProspect {
+  NOUVEAU
+  CONTACTE
+  QUALIFIE
+  DEVIS_ENVOYE
+  PERDU
+}
+
+enum TiersOrigine {
+  APPORTEUR_AFFAIRES
+  RECOMMANDATION
+  SALON
+  SITE_WEB
+  RESEAUX_SOCIAUX
+  DEMARCHAGE
+  APPEL_OFFRES
+  AUTRE
+}
+
+enum TiersTypeEchange {
+  APPEL
+  EMAIL
+  RENDEZ_VOUS
+  VISITE
+  COURRIER
+  WHATSAPP
+  NOTE
+}
+
+model TiersFiche {
+  id                Int                  @id @default(autoincrement())
+  nature            TiersNature
+  /// Numéro courant : PRO-00001, CLI-00001 ou FOU-00001
+  numero            String               @unique
+  /// Numéro de prospect conservé après conversion en client
+  numeroProspect    String?              @map("numero_prospect")
+  typePersonne      TiersTypePersonne    @default(ENTREPRISE) @map("type_personne")
+  raisonSociale     String               @map("raison_sociale")
+  /// Version normalisée du nom (majuscules, sans accents ni ponctuation) pour la détection de doublons
+  nomRecherche      String               @map("nom_recherche")
+  formeJuridique    String?              @map("forme_juridique")
+  secteurActivite   String?              @map("secteur_activite")
+  nif               String?
+  rccm              String?
+  telephone         String?
+  email             String?
+  siteWeb           String?              @map("site_web")
+  // Adresse principale (les autres adresses sont dans les sites)
+  adresse           String?
+  quartier          String?
+  boitePostale      String?              @map("boite_postale")
+  ville             String?
+  pays              String               @default("Gabon")
+  // Prospection
+  statutProspect    TiersStatutProspect? @map("statut_prospect")
+  origine           TiersOrigine?
+  apporteurAffaires String?              @map("apporteur_affaires")
+  // Conditions commerciales (clients) / d'achat (fournisseurs)
+  delaiPaiementJours Int?                @map("delai_paiement_jours")
+  modeReglement     String?              @map("mode_reglement")
+  plafondCredit     Decimal?             @db.Decimal(14, 0) @map("plafond_credit")
+  conditionsAchat   String?              @map("conditions_achat")
+  produitsFournis   String?              @map("produits_fournis")
+  delaiLivraisonJours Int?               @map("delai_livraison_jours")
+  // Suivi
+  commercialId      String?              @map("commercial_id")
+  notes             String?
+  actif             Boolean              @default(true)
+  convertiClientLe  DateTime?            @map("converti_client_le")
+  creeParId         String?              @map("cree_par_id")
+  creeLe            DateTime             @default(now()) @map("cree_le")
+  modifieLe         DateTime             @updatedAt @map("modifie_le")
+
+  contacts  TiersContact[]
+  sites     TiersSite[]
+  echanges  TiersEchange[]
+
+  @@index([nature, actif])
+  @@index([nomRecherche])
+  @@index([ville])
+  @@map("tiers_fiches")
+}
+
+model TiersContact {
+  id        Int        @id @default(autoincrement())
+  ficheId   Int        @map("fiche_id")
+  fiche     TiersFiche @relation(fields: [ficheId], references: [id], onDelete: Cascade)
+  civilite  String?
+  prenom    String?
+  nom       String
+  fonction  String?
+  telephone String?
+  mobile    String?
+  email     String?
+  principal Boolean    @default(false)
+  notes     String?
+  creeLe    DateTime   @default(now()) @map("cree_le")
+
+  @@index([ficheId])
+  @@map("tiers_contacts")
+}
+
+model TiersSite {
+  id           Int        @id @default(autoincrement())
+  ficheId      Int        @map("fiche_id")
+  fiche        TiersFiche @relation(fields: [ficheId], references: [id], onDelete: Cascade)
+  nom          String     // ex. "Siège", "Chantier Akanda", "Dépôt Owendo"
+  adresse      String?
+  quartier     String?
+  boitePostale String?    @map("boite_postale")
+  ville        String?
+  pays         String     @default("Gabon")
+  latitude     Decimal?   @db.Decimal(9, 6)
+  longitude    Decimal?   @db.Decimal(9, 6)
+  contactSurPlace String? @map("contact_sur_place")
+  telephone    String?
+  principal    Boolean    @default(false)
+  creeLe       DateTime   @default(now()) @map("cree_le")
+
+  @@index([ficheId])
+  @@map("tiers_sites")
+}
+
+model TiersEchange {
+  id          Int              @id @default(autoincrement())
+  ficheId     Int              @map("fiche_id")
+  fiche       TiersFiche       @relation(fields: [ficheId], references: [id], onDelete: Cascade)
+  contactId   Int?             @map("contact_id")
+  type        TiersTypeEchange
+  date        DateTime
+  objet       String
+  compteRendu String?          @map("compte_rendu")
+  /// Date de relance prévue (apparaît dans « Relances à faire »)
+  relanceLe   DateTime?        @map("relance_le")
+  relanceFaite Boolean         @default(false) @map("relance_faite")
+  auteurId    String?          @map("auteur_id")
+  creeLe      DateTime         @default(now()) @map("cree_le")
+
+  @@index([ficheId, date])
+  @@index([relanceLe, relanceFaite])
+  @@map("tiers_echanges")
+}

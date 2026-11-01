@@ -1,0 +1,3 @@
+[submodule "modules/tiers"]
+	path = modules/tiers
+	url = https://github.com/kit-koncept/sde-module-tiers

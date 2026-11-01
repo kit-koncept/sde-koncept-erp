@@ -18,8 +18,8 @@ Légende des statuts :
 
 | # | Module | Dépôt | Statut | Version | PR | Livré le | Validé le | Validé par |
 |---|--------|-------|--------|---------|----|----------|-----------|------------|
-| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ Validé (1.0) · 👀 1.1 en revue | 1.1.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) | 01/11/2026 | 01/11/2026 (1.0) | Direction |
-| 1 | Tiers : prospects, clients, fournisseurs, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ⏳ À faire (dépôt créé, squelette 0.1.0) | 0.1.0 | | | | |
+| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ Validé | 1.1.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) | 01/11/2026 | 01/11/2026 | Direction |
+| 1 | Tiers : prospects, clients, fournisseurs, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | 👀 En revue | 1.0.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) | 01/11/2026 | | |
 | 2 | Produits & tarifs (achat / vente, nomenclatures) | `sde-module-produits` | ⏳ À faire | | | | | |
 | 3 | Stock (mouvements, valeur, rotation) | `sde-module-stock` | ⏳ À faire | | | | | |
 | 4 | Ventes : devis → commande → acompte → BL → facture | `sde-module-ventes` | ⏳ À faire | | | | | |
@@ -43,6 +43,7 @@ Légende des statuts :
 | 01/11/2026 | Ordre : Socle → Tiers → Produits → Stock → Ventes → Achats → Frais → Trésorerie → Marges → BTP → Agenda/GANTT. |
 | 01/11/2026 | Module 0 (socle) **validé** par la direction et fusionné dans `main`. |
 | 01/11/2026 | **Chaque module = un dépôt GitHub séparé** (`kit-koncept/sde-module-<id>`), monté dans `modules/` de la plateforme comme sous-module Git. La plateforme épingle une version validée de chaque module. Code commun dans `@sdek/noyau`. |
+| 01/11/2026 | Plateforme 1.1 (architecture modulaire) **validée** et fusionnée (PR #2). |
 | 01/11/2026 | Droits par rôle stockés en base : chaque module déclare ses permissions, l'administrateur les ajuste dans « Droits par rôle ». |
 
 ---
@@ -54,14 +55,46 @@ Légende des statuts :
 | Q1 | La **TPS 9,5 %** est-elle **ajoutée** au total du client ou **retenue à la source** par le client ? (réglage « Sens » dans Paramètres → Taxes, mis sur « Ajoutée » par défaut) | Comptable | |
 | Q2 | La **CSS 1 %** s'applique-t-elle uniquement aux fournitures, ou aussi aux prestations ? | Comptable | |
 | Q3 | Formats de numérotation souhaités (ex. `DEV-2026-0001`) : à confirmer ou modifier dans Paramètres → Numérotation. | Direction | |
-| Q5 | Créer un jeton GitHub en lecture seule et l'ajouter comme secret `MODULES_TOKEN` (plateforme) et `PLATEFORME_TOKEN` (modules) — nécessaire pour que les vérifications automatiques lisent les dépôts privés. | Direction | |
+| Q5 | Créer un jeton GitHub en lecture seule et l'ajouter comme secret `MODULES_TOKEN` (plateforme) et `PLATEFORME_TOKEN` (modules). | Direction | ✅ Fait le 01/11/2026 |
 | Q4 | Envoyer le **logo**, le **modèle d'en-tête / pied de page** et le **devis exemple** (nécessaires pour le modèle PDF et le module Ventes). | Direction | |
 
 ---
 
 ## Journal des livraisons
 
-### Module 0 — Socle v1.1 : architecture modulaire · livré le 01/11/2026 · 👀 en revue
+### Module 1 — Tiers v1.0.0 · livré le 01/11/2026 · 👀 en revue
+
+Dépôt `sde-module-tiers` (PR module #1) + intégration plateforme (PR #3). Détail : `docs/modules/01-tiers.md`.
+
+**Contenu livré**
+- Fiches prospects (`PRO-`), clients (`CLI-`), fournisseurs (`FOU-`) : identité (NIF, RCCM), coordonnées avec quartier et BP, type (entreprise, administration, particulier).
+- Prospection : statut, origine, apporteur d'affaires ; conditions commerciales (délai, mode de règlement, plafond de crédit FCFA) ; conditions d'achat et produits fournis pour les fournisseurs ; commercial attribué.
+- Contacts multiples (principal), sites multiples avec GPS et lien carte.
+- Historique des échanges (appel, email, RDV, visite, courrier, WhatsApp, note) avec relances datées.
+- Conversion prospect → client en gardant l'ancien numéro et tout l'historique.
+- Détection des doublons (nom normalisé, NIF, email).
+- Listes avec recherche, filtres (ville, statut, commercial, archivés), pagination ; export Excel (.xlsx).
+- Vue d'ensemble : compteurs, relances en retard / à 7 jours, prospects par statut, derniers échanges.
+- Archivage / réactivation. Tout est tracé dans le journal.
+- Plateforme : routes API de module (`/api/modules/<id>/…`) pour les exports ; action « EXPORT » au journal.
+
+**Vérifications effectuées avant livraison**
+- 43 tests automatiques (dont 19 propres au module : validation, doublons, filtres, dates Gabon, export) : ✅
+- Typecheck, lint, compilation de production : ✅
+- Parcours navigateur complet : création d'un prospect avec contact, doublon signalé, échange avec relance (statut → Contacté), site GPS, modification (journal avant/après), relance visible sur la vue d'ensemble puis marquée faite, conversion en client (CLI-00001, ex-PRO-00001, historique conservé), recherche par nom et par contact, fournisseur, export Excel ouvert et vérifié : ✅
+- Droits : un commercial ne peut ni créer/modifier un fournisseur ni exporter (y compris par appel direct) mais crée des prospects ; un comptable modifie les fournisseurs mais ne peut pas convertir un prospect : ✅
+
+**Checklist de validation (à cocher par Davy)**
+- [ ] Créer 2 ou 3 prospects réels avec leurs contacts.
+- [ ] Noter un échange avec une date de relance et la retrouver dans la vue d'ensemble.
+- [ ] Convertir un prospect en client et vérifier que l'historique est conservé.
+- [ ] Créer un fournisseur.
+- [ ] Rechercher, filtrer, exporter une liste vers Excel et l'ouvrir.
+- [ ] Vérifier les droits avec un compte Commercial et un compte Comptabilité.
+- [ ] Relire le code des deux PR.
+- [ ] **Validé** → fusion de la PR plateforme #3, puis de la PR module #1 ; ligne passée à ✅ ; démarrage du module 2 (Produits & tarifs).
+
+### Module 0 — Socle v1.1 : architecture modulaire · livré le 01/11/2026 · ✅ validé le 01/11/2026
 
 **Contenu livré**
 - Code commun extrait dans le paquet `@sdek/noyau` (`packages/noyau`) : base, sécurité, droits, taxes, numérotation, journal, composants d'interface.

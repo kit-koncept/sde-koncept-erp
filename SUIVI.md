@@ -18,8 +18,8 @@ Légende des statuts :
 
 | # | Module | Dépôt | Statut | Version | PR | Livré le | Validé le | Validé par |
 |---|--------|-------|--------|---------|----|----------|-----------|------------|
-| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ Validé | 1.1.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) | 01/11/2026 | 01/11/2026 | Direction |
-| 1 | Tiers : prospects, clients, fournisseurs, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | 👀 En revue | 1.0.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) | 01/11/2026 | | |
+| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.1 validé · 👀 1.2 en revue | 1.2.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) | 12/11/2026 | 01/11/2026 (1.1) | Direction |
+| 1 | Tiers : prospects, clients, fournisseurs, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ✅ 1.0 validé · 👀 1.1 en revue | 1.1.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · [#2](https://github.com/kit-koncept/sde-module-tiers/pull/2) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) | 12/11/2026 | 01/11/2026 (1.0) | Direction |
 | 2 | Produits & tarifs (achat / vente, nomenclatures) | `sde-module-produits` | ⏳ À faire | | | | | |
 | 3 | Stock (mouvements, valeur, rotation) | `sde-module-stock` | ⏳ À faire | | | | | |
 | 4 | Ventes : devis → commande → acompte → BL → facture | `sde-module-ventes` | ⏳ À faire | | | | | |
@@ -46,6 +46,24 @@ Légende des statuts :
 | 01/11/2026 | Plateforme 1.1 (architecture modulaire) **validée** et fusionnée (PR #2). |
 | 01/11/2026 | Droits par rôle stockés en base : chaque module déclare ses permissions, l'administrateur les ajuste dans « Droits par rôle ». |
 
+| 12/11/2026 | Tiers 1.0 **validé** et fusionné (PR plateforme #3, PR module #1). |
+| 12/11/2026 | Rôle **Direction générale (DG)** créé (Bruno Ortiz) : tous les droits. La gestion des utilisateurs et des droits est **réservée à l'administrateur et à la DG**, elle ne peut être donnée à aucun autre rôle. |
+| 12/11/2026 | **6 tableaux de bord** : Global, Commercial, Financier, Administratif, Technique, Délais de réalisation ; un droit d'accès par tableau ; chaque module y ajoute ses indicateurs. |
+| 12/11/2026 | **Analyse par période** commune à toute la plateforme : jour, semaine, mois, trimestre, semestre, année, dates libres ; comparaison avec la période précédente. |
+
+---
+
+## Exigences enregistrées pour les modules à venir
+
+Remarques de la direction (12/11/2026), à respecter dans les modules concernés :
+
+| # | Exigence | Modules |
+|---|----------|---------|
+| E1 | Devis, bons de commande, factures d'acompte, bons de livraison, factures et avoirs sont **rattachés au client** et visibles dans son **compte client**, classés par date avec leur historique (création, envoi, modification, paiement…). | 4 Ventes · 1 Tiers (fiche client, section « Documents ») |
+| E2 | Chaque type de document est **retrouvable à tout moment** : liste par jour, semaine, mois, trimestre, semestre, année ou dates libres (« à un jour J, tous les devis… »), classée dans l'ordre chronologique. | 4 Ventes · 5 Achats |
+| E3 | **Statistiques par période** (mêmes périodes) pour connaître l'activité à un instant T : nombre et montant de devis, commandes, factures, avoirs, encaissements ; par client, par produit, par commercial ; comparaison avec la période précédente. | 4 Ventes · 8 Marges & statistiques · tableaux de bord |
+| E4 | Tableaux de bord **Global, Financier, Administratif, Commercial, Technique, Délais de réalisation**, chacun réservé aux rôles autorisés. | Tous (socle 1.2 : en place) |
+
 ---
 
 ## Questions ouvertes (à trancher)
@@ -56,13 +74,44 @@ Légende des statuts :
 | Q2 | La **CSS 1 %** s'applique-t-elle uniquement aux fournitures, ou aussi aux prestations ? | Comptable | |
 | Q3 | Formats de numérotation souhaités (ex. `DEV-2026-0001`) : à confirmer ou modifier dans Paramètres → Numérotation. | Direction | |
 | Q5 | Créer un jeton GitHub en lecture seule et l'ajouter comme secret `MODULES_TOKEN` (plateforme) et `PLATEFORME_TOKEN` (modules). | Direction | ✅ Fait le 01/11/2026 |
+| Q6 | Valider le contenu de chaque tableau de bord (proposition dans `docs/modules/00-socle.md`, section « Tableaux de bord »). | Direction | |
 | Q4 | Envoyer le **logo**, le **modèle d'en-tête / pied de page** et le **devis exemple** (nécessaires pour le modèle PDF et le module Ventes). | Direction | |
 
 ---
 
 ## Journal des livraisons
 
-### Module 1 — Tiers v1.0.0 · livré le 01/11/2026 · 👀 en revue
+### Socle 1.2 + Tiers 1.1 — remarques de la direction · livré le 12/11/2026 · 👀 en revue
+
+Réponse au premier bloc de remarques (droits, tableaux de bord, statistiques par période, affichage).
+
+**Contenu livré — plateforme (socle 1.2, PR plateforme #4)**
+- Rôle **Direction générale (DG)** : tous les droits, comme l'administrateur.
+- **Gestion des utilisateurs et des droits réservée** à l'administrateur et à la DG (🔒) : impossible de la cocher pour un autre rôle, et refusée même si elle était présente en base.
+- Page **Droits par rôle** : légende « Comment lire ce tableau » (chaque colonne est un rôle, avec sa description), droits classés dans un ordre logique, ligne réservée verrouillée.
+- **6 tableaux de bord** (menu « Tableaux de bord ») avec un droit d'accès chacun. Par défaut : Global → Direction ; Commercial → Direction, Commercial ; Financier et Administratif → Direction, Comptabilité ; Technique et Délais → Direction, Technique. DG et administrateur : tous.
+- **Sélecteur de période** : jour, semaine, mois, trimestre, semestre, année, dates libres ; flèches précédent / suivant ; bouton « Aujourd'hui » ; comparaison automatique avec la période précédente.
+- Le menu « Tableau de bord » devient **« Accueil »** (pour ne pas le confondre avec les tableaux de bord).
+
+**Contenu livré — module Tiers 1.1 (PR module #2)**
+- Indicateurs **Commercial** : activité de la période (nouveaux prospects, prospects devenus clients, nouveaux clients, échanges), prospects par statut, relances (en retard, à 7 jours, taux de relances faites), échanges par type, activité par commercial.
+- Indicateurs **Global** : portefeuille clients / prospects / fournisseurs actifs et créations de la période, activité commerciale.
+- Correction : **téléphones et emails ne débordent plus** du cadre (contacts, informations, sites).
+
+**Vérifications effectuées avant livraison**
+- 58 tests automatiques (dont 11 sur les périodes, heure du Gabon comprise) : ✅
+- Typecheck, lint, compilation de production : ✅
+- Navigateur : compte DG (accès utilisateurs, droits, 6 tableaux) ; compte Direction (tableaux oui, utilisateurs et droits refusés) ; compte Commercial (seul le tableau Commercial ; Financier refusé) ; ligne « gérer les utilisateurs » sans case à cocher ; tableau Commercial sur mois, mois précédent, jour, semaine, trimestre, semestre, année et dates libres avec des chiffres justes ; email très long qui revient à la ligne dans le cadre : ✅
+
+**Checklist de validation**
+- [ ] Créer le compte de Bruno Ortiz avec le rôle « Direction générale (DG) ».
+- [ ] Vérifier qu'un compte « Direction » n'a plus accès à Utilisateurs ni à Droits par rôle.
+- [ ] Ouvrir les tableaux Commercial et Global et changer de période.
+- [ ] Vérifier une fiche avec un email long.
+- [ ] Valider ou corriger la liste des indicateurs prévus pour chaque tableau (Q6).
+- [ ] **Validé** → fusion des PR, puis démarrage du module 2 (Produits & tarifs).
+
+### Module 1 — Tiers v1.0.0 · livré le 01/11/2026 · ✅ validé le 01/11/2026
 
 Dépôt `sde-module-tiers` (PR module #1) + intégration plateforme (PR #3). Détail : `docs/modules/01-tiers.md`.
 

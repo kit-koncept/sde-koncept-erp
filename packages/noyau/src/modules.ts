@@ -10,6 +10,8 @@
 import type { ReactNode } from "react";
 import type { Permission, RoleCode } from "./auth/permissions";
 import type { SessionUtilisateur } from "./auth/current-user";
+import type { Periode } from "./periodes";
+import type { IdTableauDeBord } from "./tableaux-de-bord";
 
 export type DeclarationPermission = {
   code: Permission; // "<idModule>.<action>"
@@ -60,7 +62,25 @@ export type RouteApi = {
   GET: (ctx: { params: Record<string, string>; searchParams: URLSearchParams; session: SessionUtilisateur }) => Response | Promise<Response>;
 };
 
-export type ModuleDef = ManifesteModule & { routes: RouteModule[]; api?: RouteApi[] };
+/**
+ * Indicateur fourni par un module à un tableau de bord de la plateforme.
+ * Il reçoit la période choisie (jour, semaine, mois…) et la session.
+ */
+export type Indicateur = {
+  /** Identifiant unique dans le module. */
+  id: string;
+  tableau: IdTableauDeBord;
+  titre: string;
+  /** Droit nécessaire en plus de l'accès au tableau (ex. "tiers.voir"). */
+  permission: Permission;
+  /** Largeur sur la grille : 1 (tiers), 2 (deux tiers) ou 3 (pleine largeur). */
+  largeur?: 1 | 2 | 3;
+  /** Ordre d'affichage dans le tableau (petit = en haut). */
+  ordre?: number;
+  Composant: (props: { periode: Periode; session: SessionUtilisateur }) => ReactNode | Promise<ReactNode>;
+};
+
+export type ModuleDef = ManifesteModule & { routes: RouteModule[]; api?: RouteApi[]; indicateurs?: Indicateur[] };
 
 /**
  * Trouve la route correspondant aux segments d'URL.

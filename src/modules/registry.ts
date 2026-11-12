@@ -5,7 +5,7 @@
 //     installes.generated.ts par `npm run modules:sync` ;
 //   - les modules du catalogue pas encore installés (« à venir »).
 // =============================================================================
-import type { EntreeMenu, ModuleDef } from "@sdek/noyau/modules";
+import type { EntreeMenu, Indicateur, ModuleDef } from "@sdek/noyau/modules";
 import { CATALOGUE } from "./catalogue";
 import { MODULES_INSTALLES } from "./installes.generated";
 import { manifesteSocle } from "./socle";
@@ -37,4 +37,17 @@ export function tousLesModules(): ModuleAffiche[] {
   const ids = new Set(actifs.map((m) => m.id));
   const prevus: ModuleAffiche[] = CATALOGUE.filter((c) => !ids.has(c.id)).map((c) => ({ ...c, statut: "a_venir", menu: [] }));
   return [...actifs, ...prevus].sort((a, b) => a.numero - b.numero);
+}
+
+/** Indicateurs fournis par les modules installés pour un tableau de bord donné. */
+export function indicateursDuTableau(idTableau: string): (Indicateur & { module: string })[] {
+  return MODULES_INSTALLES.flatMap((m) => (m.indicateurs ?? []).filter((i) => i.tableau === idTableau).map((i) => ({ ...i, module: m.id }))).sort(
+    (a, b) => (a.ordre ?? 100) - (b.ordre ?? 100),
+  );
+}
+
+/** Ordre de déclaration des permissions (socle puis modules), pour un affichage logique. */
+export function ordrePermissions(): Map<string, number> {
+  const codes = [manifesteSocle, ...MODULES_INSTALLES].flatMap((m) => m.permissions.map((p) => p.code));
+  return new Map(codes.map((c, i) => [c, i]));
 }

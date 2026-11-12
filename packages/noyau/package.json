@@ -1,6 +1,6 @@
 {
   "name": "@sdek/noyau",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Noyau commun de la plateforme SDE Koncept : base de données, sécurité, droits, taxes, numérotation, journal, interface.",
   "exports": {
@@ -11,6 +11,8 @@
     "./money": "./src/money.ts",
     "./numerotation": "./src/numerotation.ts",
     "./numerotation-format": "./src/numerotation-format.ts",
+    "./periodes": "./src/periodes.ts",
+    "./tableaux-de-bord": "./src/tableaux-de-bord.ts",
     "./taxes": "./src/taxes.ts",
     "./auth/current-user": "./src/auth/current-user.ts",
     "./auth/ouvrir-session": "./src/auth/ouvrir-session.ts",
@@ -18,7 +20,8 @@
     "./auth/permissions": "./src/auth/permissions.ts",
     "./auth/session": "./src/auth/session.ts",
     "./ui": "./src/ui/index.tsx",
-    "./ui/menu-lateral": "./src/ui/menu-lateral.tsx"
+    "./ui/menu-lateral": "./src/ui/menu-lateral.tsx",
+    "./ui/periode": "./src/ui/periode.tsx"
   },
   "peerDependencies": {
     "@prisma/client": "^6.10.0",

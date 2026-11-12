@@ -30,7 +30,7 @@ export function MenuLateral({ groupes }: { groupes: GroupeMenu[] }) {
       </button>
       <nav className={`${ouvert ? "block" : "hidden"} space-y-5 px-3 pb-6 text-sm md:block`} onClick={() => setOuvert(false)}>
         <Link href="/" className={classeLien("/")}>
-          Tableau de bord
+          Accueil
         </Link>
         {groupes.map((g) => (
           <div key={g.id}>

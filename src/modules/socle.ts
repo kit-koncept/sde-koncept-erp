@@ -6,13 +6,20 @@ export const manifesteSocle: ManifesteModule = {
   id: "socle",
   numero: 0,
   nom: "Administration",
-  description: "Société, utilisateurs, droits, taxes, numérotation, journal.",
-  version: "1.1.0",
+  description: "Société, utilisateurs, droits, taxes, numérotation, journal, tableaux de bord.",
+  version: "1.2.0",
   permissions: [
-    { code: "tableau_de_bord.voir", libelle: "Voir le tableau de bord", rolesParDefaut: ["DIRECTION", "COMMERCIAL", "COMPTABLE", "TECHNIQUE", "LECTURE"] },
+    { code: "tableau_de_bord.voir", libelle: "Accéder à la page d'accueil", rolesParDefaut: ["DIRECTION", "COMMERCIAL", "COMPTABLE", "TECHNIQUE", "LECTURE"] },
+    // Un droit par tableau de bord (DG et administrateur : tous d'office)
+    { code: "tableau_de_bord.global", libelle: "Tableau de bord Global", rolesParDefaut: ["DIRECTION"] },
+    { code: "tableau_de_bord.commercial", libelle: "Tableau de bord Commercial", rolesParDefaut: ["DIRECTION", "COMMERCIAL"] },
+    { code: "tableau_de_bord.financier", libelle: "Tableau de bord Financier", rolesParDefaut: ["DIRECTION", "COMPTABLE"] },
+    { code: "tableau_de_bord.administratif", libelle: "Tableau de bord Administratif", rolesParDefaut: ["DIRECTION", "COMPTABLE"] },
+    { code: "tableau_de_bord.technique", libelle: "Tableau de bord Technique", rolesParDefaut: ["DIRECTION", "TECHNIQUE"] },
+    { code: "tableau_de_bord.delais", libelle: "Tableau de bord Délais de réalisation", rolesParDefaut: ["DIRECTION", "TECHNIQUE"] },
     { code: "parametres.voir", libelle: "Voir les paramètres", rolesParDefaut: ["DIRECTION", "COMMERCIAL", "COMPTABLE"] },
     { code: "parametres.gerer", libelle: "Modifier les paramètres", rolesParDefaut: ["DIRECTION"] },
-    { code: "utilisateurs.gerer", libelle: "Gérer les utilisateurs et les droits", rolesParDefaut: [] },
+    { code: "utilisateurs.gerer", libelle: "Gérer les utilisateurs et les droits (réservé administrateur et DG)", rolesParDefaut: [] },
     { code: "journal.voir", libelle: "Voir le journal d'activité", rolesParDefaut: ["DIRECTION"] },
   ],
   menu: [
@@ -26,4 +33,6 @@ export const manifesteSocle: ManifesteModule = {
 };
 
 /** Premiers segments d'URL utilisés par la plateforme : interdits comme id de module. */
-export const ROUTES_RESERVEES = ["parametres", "utilisateurs", "journal", "mon-compte", "connexion", "deconnexion", "api", "socle"];
+export const ROUTES_RESERVEES = [
+  "parametres", "utilisateurs", "journal", "mon-compte", "connexion", "deconnexion", "api", "socle", "tableaux-de-bord",
+];

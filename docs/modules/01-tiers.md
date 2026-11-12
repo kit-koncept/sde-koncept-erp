@@ -1,7 +1,7 @@
 # Module 1 — Tiers
 
 Dépôt : [kit-koncept/sde-module-tiers](https://github.com/kit-koncept/sde-module-tiers) ·
-monté dans `modules/tiers` · version **1.0.0**
+monté dans `modules/tiers` · version **1.1.0**
 
 ## Rôle
 Base de tous les partenaires de SDE Koncept : **prospects**, **clients** et
@@ -53,3 +53,14 @@ Prisma vers le socle (règle d'indépendance des modules).
 - **Archivage** plutôt que suppression : une fiche archivée sort des listes mais reste consultable.
 - **Journal** : création, modification (champs avant / après), conversion, archivage, contacts,
   sites, échanges, exports.
+
+## Indicateurs pour les tableaux de bord (1.1)
+| Tableau | Indicateur | Contenu |
+|---|---|---|
+| Commercial | Activité commerciale | Nouveaux prospects, prospects devenus clients, nouveaux clients, échanges ; comparaison avec la période précédente |
+| Commercial | Prospects par statut | Situation actuelle des prospects actifs |
+| Commercial | Relances | En retard, sous 7 jours, relances faites / prévues sur la période |
+| Commercial | Échanges par type | Appels, emails, rendez-vous, visites… sur la période |
+| Commercial | Activité par commercial | Nouveaux prospects, échanges, conversions par personne |
+| Global | Portefeuille | Clients, prospects, fournisseurs actifs et créés sur la période |
+| Global | Activité commerciale | Idem tableau Commercial |

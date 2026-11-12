@@ -47,7 +47,10 @@ Un module n'importe **que** depuis `@sdek/noyau/*` :
 | `@sdek/noyau/numerotation` | `prochainNumeroDocument` |
 | `@sdek/noyau/money` | `formatFCFA`, `arrondiFCFA` |
 | `@sdek/noyau/ui` | Composants d'interface |
-| `@sdek/noyau/modules` | Types `ManifesteModule`, `ModuleDef`, `PropsPageModule` |
+| `@sdek/noyau/modules` | Types `ManifesteModule`, `ModuleDef`, `PropsPageModule`, `Indicateur` |
+| `@sdek/noyau/periodes` | Périodes jour → année, `lirePeriode`, `dansPeriode`, `decalerPeriode` |
+| `@sdek/noyau/tableaux-de-bord` | Liste des 6 tableaux de bord |
+| `@sdek/noyau/ui/periode` | `SelecteurPeriode`, `Chiffre`, `Barres` |
 
 ## Comment la plateforme monte un module
 
@@ -57,7 +60,8 @@ Un module n'importe **que** depuis `@sdek/noyau/*` :
 2. L'adresse `/<id>/<chemin>` est servie par `src/app/(app)/[module]/[[...chemin]]/page.tsx`,
    qui retrouve la route, **vérifie la permission**, puis affiche la page.
 3. Les routes API d'un module sont servies sous `/api/modules/<id>/<chemin>` (même contrôle de droit).
-4. `npm run modules:droits` enregistre les permissions en base et les attribue aux
+4. Les **indicateurs** d'un module (`indicateurs` dans `index.ts`) s'affichent dans le tableau de bord choisi (`global`, `commercial`, `financier`, `administratif`, `technique`, `delais`) ; chacun reçoit la période choisie.
+5. `npm run modules:droits` enregistre les permissions en base et les attribue aux
    rôles par défaut. Ensuite l'administrateur ajuste dans **Administration → Droits par rôle**.
 
 ## Règles de données entre modules

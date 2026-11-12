@@ -21,8 +21,9 @@ datasource db {
 // -----------------------------------------------------------------------------
 
 enum Role {
-  ADMIN       // Tout, y compris paramètres et utilisateurs
-  DIRECTION   // Tout voir, tout valider, pas la gestion technique des comptes
+  ADMIN       // Tout, y compris paramètres et utilisateurs (gestion technique)
+  DG          // Direction générale : tout, y compris utilisateurs et droits
+  DIRECTION   // Autres membres de la direction : droits paramétrables
   COMMERCIAL  // Tiers, devis, commandes
   COMPTABLE   // Factures, règlements, frais, trésorerie
   TECHNIQUE   // Chantiers, réunions, photos, stock

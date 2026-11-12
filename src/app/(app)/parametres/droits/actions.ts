@@ -5,15 +5,17 @@ import { redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
 import { db } from "@sdek/noyau/db";
 import { exigerPermission } from "@sdek/noyau/auth/current-user";
-import { ROLES } from "@sdek/noyau/auth/permissions";
+import { PERMISSIONS_RESERVEES, ROLES_PARAMETRABLES } from "@sdek/noyau/auth/permissions";
 import { journaliser } from "@sdek/noyau/audit";
 
 /** Les cases cochées arrivent sous la forme "ROLE|code.permission". */
 export async function enregistrerDroits(formData: FormData) {
   const session = await exigerPermission("utilisateurs.gerer");
 
-  const codes = new Set((await db.permission.findMany({ select: { code: true } })).map((p) => p.code));
-  const roles = ROLES.filter((r) => r !== "ADMIN") as string[];
+  const codes = new Set(
+    (await db.permission.findMany({ select: { code: true } })).map((p) => p.code).filter((c) => !PERMISSIONS_RESERVEES.includes(c)),
+  );
+  const roles = ROLES_PARAMETRABLES as readonly string[];
 
   const voulus = formData
     .getAll("droit")
@@ -22,10 +24,11 @@ export async function enregistrerDroits(formData: FormData) {
     .filter(([role, code]) => roles.includes(role) && codes.has(code))
     .map(([role, code]) => ({ role: role as Role, permissionCode: code }));
 
-  const avant = await db.droitRole.findMany({ where: { role: { not: "ADMIN" } } });
+  const roleParam = { in: [...ROLES_PARAMETRABLES] as Role[] };
+  const avant = await db.droitRole.findMany({ where: { role: roleParam } });
 
   await db.$transaction([
-    db.droitRole.deleteMany({ where: { role: { not: "ADMIN" } } }),
+    db.droitRole.deleteMany({ where: { role: roleParam } }),
     db.droitRole.createMany({ data: voulus }),
   ]);
 

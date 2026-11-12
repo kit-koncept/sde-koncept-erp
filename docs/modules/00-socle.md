@@ -16,20 +16,48 @@ société, taxes, numérotation des documents, journal d'activité, registre des
 | Utilisateurs | `/utilisateurs` | `utilisateurs.gerer` |
 | Droits par rôle | `/parametres/droits` | `utilisateurs.gerer` |
 | Journal d'activité | `/journal` | `journal.voir` |
+| Tableaux de bord | `/tableaux-de-bord/<global\|commercial\|financier\|administratif\|technique\|delais>` | `tableau_de_bord.<id>` |
 
 ## Rôles et droits
 
-| Droit | Admin | Direction | Commercial | Comptabilité | Technique | Consultation |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| Tableau de bord | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| Voir les paramètres | ✔ | ✔ | ✔ | ✔ | | |
-| Modifier les paramètres | ✔ | ✔ | | | | |
-| Gérer les utilisateurs | ✔ | | | | | |
-| Journal d'activité | ✔ | ✔ | | | | |
+Rôles : **Administrateur** et **Direction générale (DG)** ont tous les droits d'office.
+Les autres rôles (Direction, Commercial, Comptabilité, Technique, Consultation seule)
+ont les droits cochés dans *Droits par rôle*.
+
+| Droit | Direction | Commercial | Comptabilité | Technique | Consultation |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Page d'accueil | ✔ | ✔ | ✔ | ✔ | ✔ |
+| Tableau Global | ✔ | | | | |
+| Tableau Commercial | ✔ | ✔ | | | |
+| Tableaux Financier, Administratif | ✔ | | ✔ | | |
+| Tableaux Technique, Délais | ✔ | | | ✔ | |
+| Voir les paramètres | ✔ | ✔ | ✔ | | |
+| Modifier les paramètres | ✔ | | | | |
+| 🔒 Gérer les utilisateurs et les droits | réservé administrateur et DG | | | | |
+| Journal d'activité | ✔ | | | | |
 
 Ce sont les droits **par défaut**. Depuis la v1.1, les droits sont enregistrés en base
 (tables `permissions` et `droits_roles`) : chaque module déclare les siens dans son
 manifeste, et l'administrateur les ajuste dans **Droits par rôle**.
+
+## Tableaux de bord et périodes
+
+Chaque tableau s'analyse par **jour, semaine (lundi → dimanche), mois, trimestre,
+semestre, année ou dates libres**, à l'heure du Gabon, avec comparaison à la période
+précédente. Les modules y ajoutent leurs indicateurs (`indicateurs` dans `index.ts`).
+
+Contenu prévu (à valider, question Q6 de `SUIVI.md`) :
+
+| Tableau | Indicateurs | Disponible |
+|---|---|---|
+| Global | Portefeuille tiers, activité commerciale | ✅ Tiers |
+| | CA facturé, encaissements, trésorerie, marge, chantiers en cours | Ventes, Trésorerie, Marges, BTP |
+| Commercial | Nouveaux prospects, conversions, échanges, relances, prospects par statut, activité par commercial | ✅ Tiers |
+| | Devis émis / acceptés / taux de transformation, commandes, CA par client et par produit | Ventes, Marges |
+| Financier | Factures émises, encaissements, impayés et retards, trésorerie disponible et prévisionnelle, marges brute / nette / résiduelle, frais par catégorie | Ventes, Achats, Frais, Trésorerie, Marges |
+| Administratif | Échéances (permis, déclarations, assurances), frais de structure, salaires et commissions | Frais, BTP, Agenda |
+| Technique | Chantiers en cours, avancement, réunions, stock et alertes, approvisionnements | BTP, Stock, Achats |
+| Délais de réalisation | Jalons tenus / en retard, retards moyens, livraisons, situations de travaux | BTP, Agenda, Ventes |
 
 ## Tables
 `utilisateurs`, `societe` (1 ligne), `taxes`, `sequences_documents`, `journal_audit`,
@@ -58,6 +86,8 @@ journaliser({ utilisateurId, action, entite, entiteId, details })
 ```
 
 ## Historique
+- **1.2.0** (12/11/2026) — Rôle Direction générale ; gestion des utilisateurs réservée ; légende des droits ;
+  6 tableaux de bord avec sélecteur de période ; menu « Accueil ».
 - **1.0.0** (01/11/2026) — Première livraison, validée.
 - **1.1.0** (01/11/2026) — Architecture modulaire : noyau `@sdek/noyau`, modules en
   dépôts séparés, routeur des modules, droits par rôle en base et page d'administration.

@@ -1,6 +1,9 @@
 import { Badge, Carte, EnTetePage, Message } from "@sdek/noyau/ui";
 import { exigerPermission } from "@sdek/noyau/auth/current-user";
 import { texteMessage } from "@sdek/noyau/messages";
+import Link from "next/link";
+import { peut } from "@sdek/noyau/auth/permissions";
+import { TABLEAUX_DE_BORD, permissionTableau } from "@sdek/noyau/tableaux-de-bord";
 import { tousLesModules } from "@/modules/registry";
 
 export default async function TableauDeBord({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
@@ -11,6 +14,20 @@ export default async function TableauDeBord({ searchParams }: { searchParams: Pr
     <>
       <EnTetePage titre={`Bonjour ${session.nom}`} sousTitre="Vue d'ensemble de la plateforme SDE Koncept" />
       <Message erreur={texteMessage(erreur)} />
+
+      {TABLEAUX_DE_BORD.some((t) => peut(session, permissionTableau(t.id))) && (
+        <Carte titre="Mes tableaux de bord" className="mb-6">
+          <ul className="flex flex-wrap gap-2">
+            {TABLEAUX_DE_BORD.filter((t) => peut(session, permissionTableau(t.id))).map((t) => (
+              <li key={t.id}>
+                <Link href={`/tableaux-de-bord/${t.id}`} className="inline-block rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:border-amber-400 hover:bg-amber-50">
+                  {t.titre}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Carte>
+      )}
 
       <Carte titre="Modules de la plateforme">
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

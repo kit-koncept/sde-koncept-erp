@@ -15,8 +15,13 @@ describe("formaterNumero", () => {
 describe("permissions", () => {
   const droitsCommercial = new Set(["tiers.voir", "tiers.gerer"]);
 
-  it("l'administrateur a toujours tous les droits, même sans ligne en base", () => {
+  it("l'administrateur et la DG ont toujours tous les droits, même sans ligne en base", () => {
     expect(aLaPermission("ADMIN", new Set(), "nimporte.quoi")).toBe(true);
+    expect(aLaPermission("DG", new Set(), "utilisateurs.gerer")).toBe(true);
+  });
+  it("la gestion des utilisateurs est réservée à l'administrateur et à la DG", () => {
+    expect(aLaPermission("DIRECTION", new Set(["utilisateurs.gerer"]), "utilisateurs.gerer")).toBe(false);
+    expect(aLaPermission("COMMERCIAL", new Set(["utilisateurs.gerer"]), "utilisateurs.gerer")).toBe(false);
   });
   it("un rôle n'a que les droits qui lui sont attribués", () => {
     expect(aLaPermission("COMMERCIAL", droitsCommercial, "tiers.gerer")).toBe(true);

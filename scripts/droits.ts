@@ -5,6 +5,7 @@
 // - Permission qui n'est plus déclarée par aucun module → supprimée.
 import type { PrismaClient, Role } from "@prisma/client";
 import type { ManifesteModule } from "../packages/noyau/src/modules";
+import { PERMISSIONS_RESERVEES, ROLES_TOUS_DROITS } from "../packages/noyau/src/auth/permissions";
 
 export async function synchroniserDroits(db: PrismaClient, manifestes: ManifesteModule[]) {
   const declarees = manifestes.flatMap((m) => m.permissions.map((p) => ({ ...p, module: m.id })));
@@ -20,12 +21,19 @@ export async function synchroniserDroits(db: PrismaClient, manifestes: Manifeste
           code: p.code,
           libelle: p.libelle,
           module: p.module,
-          droits: { create: p.rolesParDefaut.filter((r) => r !== "ADMIN").map((role) => ({ role: role as Role })) },
+          droits: {
+            create: PERMISSIONS_RESERVEES.includes(p.code)
+              ? []
+              : p.rolesParDefaut.filter((r) => !ROLES_TOUS_DROITS.includes(r)).map((role) => ({ role: role as Role })),
+          },
         },
       });
       creees++;
     }
   }
+
+  // Nettoyage : aucun rôle ne doit détenir un droit réservé (ADMIN et DG l'ont d'office).
+  await db.droitRole.deleteMany({ where: { permissionCode: { in: [...PERMISSIONS_RESERVEES] } } });
 
   const codes = declarees.map((p) => p.code);
   const { count: supprimees } = await db.permission.deleteMany({ where: { code: { notIn: codes } } });

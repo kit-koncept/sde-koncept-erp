@@ -6,5 +6,6 @@ import { manifeste as manifeste2 } from "@sdek/module-stock/manifeste";
 import { manifeste as manifeste3 } from "@sdek/module-ventes/manifeste";
 import { manifeste as manifeste4 } from "@sdek/module-achats/manifeste";
 import { manifeste as manifeste5 } from "@sdek/module-frais/manifeste";
+import { manifeste as manifeste6 } from "@sdek/module-tresorerie/manifeste";
 
-export const MANIFESTES_INSTALLES: ManifesteModule[] = [manifeste0, manifeste1, manifeste2, manifeste3, manifeste4, manifeste5];
+export const MANIFESTES_INSTALLES: ManifesteModule[] = [manifeste0, manifeste1, manifeste2, manifeste3, manifeste4, manifeste5, manifeste6];

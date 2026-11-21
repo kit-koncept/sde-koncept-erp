@@ -1,0 +1,77 @@
+// COPIE de modules/tresorerie/prisma/tresorerie.prisma — générée par `npm run modules:sync`.
+// Modifier le fichier d'origine dans le dépôt du module, pas celui-ci.
+
+// =============================================================================
+// MODULE 7 — TRÉSORERIE
+// Les encaissements (Ventes), paiements fournisseurs (Achats) et décaissements
+// (Frais : dépenses, salaires, commissions) sont lus dans leurs modules.
+// Ici : opérations diverses (apports, emprunts, taxes reversées…), virements
+// entre comptes, soldes constatés sur relevé (rapprochement).
+// Les comptes eux-mêmes sont ceux du socle (Administration → Comptes de trésorerie).
+// =============================================================================
+
+enum TresorerieSens {
+  ENTREE
+  SORTIE
+}
+
+enum TresorerieNature {
+  APPORT // apport des associés, augmentation de capital
+  EMPRUNT // déblocage d'un prêt
+  REMBOURSEMENT // remboursement d'emprunt
+  TAXES // TVA / CSS reversées, impôts payés hors dépenses
+  SUBVENTION
+  CAUTION // cautions et garanties (marchés publics)
+  AUTRE
+}
+
+model TresorerieOperation {
+  id        Int              @id @default(autoincrement())
+  numero    String           @unique
+  date      DateTime
+  compteId  Int              @map("compte_id")
+  sens      TresorerieSens
+  nature    TresorerieNature @default(AUTRE)
+  montant   Decimal          @db.Decimal(14, 0)
+  libelle   String
+  reference String?
+  /// Opération prévue (non encore réalisée) : comptée dans le prévisionnel seulement
+  prevue    Boolean          @default(false)
+  parId     String?          @map("par_id")
+  creeLe    DateTime         @default(now()) @map("cree_le")
+
+  @@index([date])
+  @@index([compteId, date])
+  @@map("tresorerie_operations")
+}
+
+model TresorerieVirement {
+  id                  Int      @id @default(autoincrement())
+  numero              String   @unique
+  date                DateTime
+  compteSourceId      Int      @map("compte_source_id")
+  compteDestinationId Int      @map("compte_destination_id")
+  montant             Decimal  @db.Decimal(14, 0)
+  /// Frais bancaires du virement (sortie supplémentaire du compte source)
+  frais               Decimal  @default(0) @db.Decimal(14, 0)
+  libelle             String?
+  parId               String?  @map("par_id")
+  creeLe              DateTime @default(now()) @map("cree_le")
+
+  @@index([date])
+  @@map("tresorerie_virements")
+}
+
+/// Solde lu sur le relevé bancaire (ou compté en caisse) à une date : sert au rapprochement
+model TresorerieReleve {
+  id       Int      @id @default(autoincrement())
+  compteId Int      @map("compte_id")
+  date     DateTime
+  solde    Decimal  @db.Decimal(14, 0)
+  notes    String?
+  parId    String?  @map("par_id")
+  creeLe   DateTime @default(now()) @map("cree_le")
+
+  @@index([compteId, date])
+  @@map("tresorerie_releves")
+}

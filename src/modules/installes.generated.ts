@@ -6,5 +6,6 @@ import module2 from "@sdek/module-stock";
 import module3 from "@sdek/module-ventes";
 import module4 from "@sdek/module-achats";
 import module5 from "@sdek/module-frais";
+import module6 from "@sdek/module-tresorerie";
 
-export const MODULES_INSTALLES: ModuleDef[] = [module0, module1, module2, module3, module4, module5];
+export const MODULES_INSTALLES: ModuleDef[] = [module0, module1, module2, module3, module4, module5, module6];

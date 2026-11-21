@@ -1,0 +1,238 @@
+// COPIE de modules/frais/prisma/frais.prisma — générée par `npm run modules:sync`.
+// Modifier le fichier d'origine dans le dépôt du module, pas celui-ci.
+
+// =============================================================================
+// MODULE 6 — FRAIS & CHARGES
+// Dépenses (structure, déplacements, communication, R&D, impôts…), charges fixes
+// récurrentes, personnel et paie mensuelle, cotisations sociales paramétrables,
+// commissions des commerciaux (calculées sur les ventes).
+// =============================================================================
+
+enum FraisFamille {
+  STRUCTURE // loyer, électricité, eau, internet, assurances, entretien
+  PERSONNEL // salaires, charges sociales, primes
+  COMMERCIAL // commissions, cadeaux clients, apporteurs d'affaires
+  DEPLACEMENT // carburant, missions, billets, hébergement
+  COMMUNICATION // publicité, site web, impression, réseaux sociaux
+  RD // recherche & développement, formation, études
+  IMPOTS // impôts, taxes, patentes, timbres
+  FINANCIER // frais bancaires, intérêts, agios
+  CHANTIER // dépenses directes de chantier (hors achats)
+  AUTRE
+}
+
+model FraisCategorie {
+  id       Int            @id @default(autoincrement())
+  nom      String         @unique
+  famille  FraisFamille
+  /// Charge directe : peut être affectée à un chantier / un client (marge nette)
+  directe  Boolean        @default(false)
+  ordre    Int            @default(500)
+  actif    Boolean        @default(true)
+  depenses FraisDepense[]
+  recurrences FraisRecurrence[]
+
+  @@map("frais_categories")
+}
+
+enum FraisStatutDepense {
+  A_PAYER
+  PAYE
+  ANNULE
+}
+
+model FraisDepense {
+  id            Int                @id @default(autoincrement())
+  numero        String             @unique
+  date          DateTime
+  categorieId   Int                @map("categorie_id")
+  categorie     FraisCategorie     @relation(fields: [categorieId], references: [id], onDelete: Restrict)
+  libelle       String
+  /// Montant HT et TTC en FCFA (TTC = montant réellement payé)
+  montantHT     Decimal            @map("montant_ht") @db.Decimal(14, 0)
+  montantTTC    Decimal            @map("montant_ttc") @db.Decimal(14, 0)
+  /// Fournisseur (fiche Tiers) ou bénéficiaire libre
+  fournisseurId Int?               @map("fournisseur_id")
+  beneficiaire  String?
+  referencePiece String?           @map("reference_piece")
+  /// Affectation (charges directes) : chantier, client
+  chantierId    Int?               @map("chantier_id")
+  clientId      Int?               @map("client_id")
+  /// Personne qui a engagé la dépense (note de frais)
+  engageParId   String?            @map("engage_par_id")
+  statut        FraisStatutDepense @default(A_PAYER)
+  dateEcheance  DateTime?          @map("date_echeance")
+  payeLe        DateTime?          @map("paye_le")
+  modePaiement  String?            @map("mode_paiement")
+  compteId      Int?               @map("compte_id")
+  recurrenceId  Int?               @map("recurrence_id")
+  recurrence    FraisRecurrence?   @relation(fields: [recurrenceId], references: [id], onDelete: SetNull)
+  justificatifNom  String?         @map("justificatif_nom")
+  justificatifType String?         @map("justificatif_type")
+  justificatif  Bytes?
+  notes         String?
+  creeParId     String?            @map("cree_par_id")
+  creeLe        DateTime           @default(now()) @map("cree_le")
+  modifieLe     DateTime           @updatedAt @map("modifie_le")
+
+  @@index([date])
+  @@index([categorieId, date])
+  @@index([statut])
+  @@index([chantierId])
+  @@map("frais_depenses")
+}
+
+enum FraisFrequence {
+  MENSUELLE
+  TRIMESTRIELLE
+  SEMESTRIELLE
+  ANNUELLE
+}
+
+/// Charge fixe récurrente (loyer, abonnement, assurance…) : génère les dépenses à payer
+model FraisRecurrence {
+  id            Int            @id @default(autoincrement())
+  libelle       String
+  categorieId   Int            @map("categorie_id")
+  categorie     FraisCategorie @relation(fields: [categorieId], references: [id], onDelete: Restrict)
+  montantHT     Decimal        @map("montant_ht") @db.Decimal(14, 0)
+  montantTTC    Decimal        @map("montant_ttc") @db.Decimal(14, 0)
+  frequence     FraisFrequence @default(MENSUELLE)
+  /// Jour d'échéance dans le mois (1 à 28)
+  jour          Int            @default(5)
+  debut         DateTime
+  fin           DateTime?
+  fournisseurId Int?           @map("fournisseur_id")
+  beneficiaire  String?
+  actif         Boolean        @default(true)
+  creeLe        DateTime       @default(now()) @map("cree_le")
+  depenses      FraisDepense[]
+
+  @@map("frais_recurrences")
+}
+
+// ----------------------------------------------------------------- Personnel et paie
+
+model FraisEmploye {
+  id              Int            @id @default(autoincrement())
+  matricule       String         @unique
+  nom             String
+  prenom          String?
+  poste           String?
+  /// Compte utilisateur lié (commissions des commerciaux)
+  utilisateurId   String?        @unique @map("utilisateur_id")
+  telephone       String?
+  numeroCnss      String?        @map("numero_cnss")
+  dateEmbauche    DateTime?      @map("date_embauche")
+  dateSortie      DateTime?      @map("date_sortie")
+  typeContrat     String?        @map("type_contrat")
+  salaireBase     Decimal        @default(0) @map("salaire_base") @db.Decimal(14, 0)
+  /// Primes et indemnités fixes mensuelles (transport, logement…)
+  primeTransport  Decimal        @default(0) @map("prime_transport") @db.Decimal(14, 0)
+  primeLogement   Decimal        @default(0) @map("prime_logement") @db.Decimal(14, 0)
+  autresPrimes    Decimal        @default(0) @map("autres_primes") @db.Decimal(14, 0)
+  modePaiement    String?        @map("mode_paiement")
+  actif           Boolean        @default(true)
+  creeLe          DateTime       @default(now()) @map("cree_le")
+  bulletins       FraisBulletin[]
+
+  @@map("frais_employes")
+}
+
+/// Cotisation sociale (taux paramétrables : à faire valider par le comptable)
+model FraisCotisation {
+  id            Int     @id @default(autoincrement())
+  code          String  @unique
+  libelle       String
+  tauxSalarie   Decimal @default(0) @map("taux_salarie") @db.Decimal(6, 3)
+  tauxEmployeur Decimal @default(0) @map("taux_employeur") @db.Decimal(6, 3)
+  /// Plafond mensuel de l'assiette (FCFA), vide = sans plafond
+  plafond       Decimal? @db.Decimal(14, 0)
+  ordre         Int     @default(100)
+  actif         Boolean @default(true)
+
+  @@map("frais_cotisations")
+}
+
+enum FraisStatutBulletin {
+  BROUILLON
+  VALIDE
+  PAYE
+}
+
+model FraisBulletin {
+  id                  Int                 @id @default(autoincrement())
+  employeId           Int                 @map("employe_id")
+  employe             FraisEmploye        @relation(fields: [employeId], references: [id], onDelete: Restrict)
+  /// Mois de paie "AAAA-MM"
+  mois                String
+  salaireBase         Decimal             @map("salaire_base") @db.Decimal(14, 0)
+  primes              Decimal             @default(0) @db.Decimal(14, 0)
+  heuresSup           Decimal             @default(0) @map("heures_sup") @db.Decimal(14, 0)
+  /// Indemnités non soumises aux cotisations (transport, logement)
+  indemnites          Decimal             @default(0) @db.Decimal(14, 0)
+  brut                Decimal             @db.Decimal(14, 0)
+  cotisationsSalarie  Decimal             @map("cotisations_salarie") @db.Decimal(14, 0)
+  cotisationsEmployeur Decimal            @map("cotisations_employeur") @db.Decimal(14, 0)
+  /// Impôt sur le revenu retenu (saisi : barème à appliquer par le comptable)
+  impot               Decimal             @default(0) @db.Decimal(14, 0)
+  avances             Decimal             @default(0) @db.Decimal(14, 0)
+  net                 Decimal             @db.Decimal(14, 0)
+  coutEmployeur       Decimal             @map("cout_employeur") @db.Decimal(14, 0)
+  /// Détail des cotisations appliquées
+  detail              Json                @default("[]")
+  statut              FraisStatutBulletin @default(BROUILLON)
+  payeLe              DateTime?           @map("paye_le")
+  modePaiement        String?             @map("mode_paiement")
+  compteId            Int?                @map("compte_id")
+  notes               String?
+  creeLe              DateTime            @default(now()) @map("cree_le")
+  modifieLe           DateTime            @updatedAt @map("modifie_le")
+
+  @@unique([employeId, mois])
+  @@index([mois])
+  @@map("frais_bulletins")
+}
+
+// ----------------------------------------------------------------- Commissions
+
+enum FraisBaseCommission {
+  ENCAISSE // sur le HT des encaissements clients de la période
+  FACTURE // sur le CA HT facturé de la période
+}
+
+model FraisRegleCommission {
+  id            Int                 @id @default(autoincrement())
+  /// Commercial (compte utilisateur)
+  utilisateurId String              @unique @map("utilisateur_id")
+  taux          Decimal             @db.Decimal(5, 2)
+  base          FraisBaseCommission @default(ENCAISSE)
+  actif         Boolean             @default(true)
+
+  @@map("frais_regles_commission")
+}
+
+enum FraisStatutCommission {
+  A_PAYER
+  PAYE
+}
+
+model FraisCommission {
+  id            Int                   @id @default(autoincrement())
+  utilisateurId String                @map("utilisateur_id")
+  mois          String
+  base          FraisBaseCommission
+  assiette      Decimal               @db.Decimal(14, 0)
+  taux          Decimal               @db.Decimal(5, 2)
+  montant       Decimal               @db.Decimal(14, 0)
+  /// Détail par document (n°, client, assiette)
+  detail        Json                  @default("[]")
+  statut        FraisStatutCommission @default(A_PAYER)
+  payeLe        DateTime?             @map("paye_le")
+  compteId      Int?                  @map("compte_id")
+  modePaiement  String?               @map("mode_paiement")
+  calculeLe     DateTime              @default(now()) @map("calcule_le")
+
+  @@unique([utilisateurId, mois])
+  @@map("frais_commissions")
+}

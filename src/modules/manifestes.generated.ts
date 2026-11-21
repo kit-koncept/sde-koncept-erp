@@ -3,5 +3,6 @@ import type { ManifesteModule } from "@sdek/noyau/modules";
 import { manifeste as manifeste0 } from "@sdek/module-tiers/manifeste";
 import { manifeste as manifeste1 } from "@sdek/module-produits/manifeste";
 import { manifeste as manifeste2 } from "@sdek/module-stock/manifeste";
+import { manifeste as manifeste3 } from "@sdek/module-ventes/manifeste";
 
-export const MANIFESTES_INSTALLES: ManifesteModule[] = [manifeste0, manifeste1, manifeste2];
+export const MANIFESTES_INSTALLES: ManifesteModule[] = [manifeste0, manifeste1, manifeste2, manifeste3];

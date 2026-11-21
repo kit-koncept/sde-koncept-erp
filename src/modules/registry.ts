@@ -5,7 +5,7 @@
 //     installes.generated.ts par `npm run modules:sync` ;
 //   - les modules du catalogue pas encore installés (« à venir »).
 // =============================================================================
-import type { EntreeMenu, Indicateur, ModuleDef } from "@sdek/noyau/modules";
+import type { EntreeMenu, Indicateur, ModuleDef, SectionFiche } from "@sdek/noyau/modules";
 import { CATALOGUE } from "./catalogue";
 import { MODULES_INSTALLES } from "./installes.generated";
 import { manifesteSocle } from "./socle";
@@ -64,4 +64,9 @@ export function decrireEntite(entite: string, entiteId?: string | null): { libel
 /** Tous les types d'éléments connus (pour le filtre du journal). */
 export function entitesConnues(): { code: string; libelle: string }[] {
   return [manifesteSocle, ...MODULES_INSTALLES].flatMap((m) => Object.entries(m.entites ?? {}).map(([code, e]) => ({ code, libelle: e.libelle })));
+}
+
+/** Sections que les modules installés apportent à une fiche (ex. "tiers.fiche"). */
+export function sectionsPour(cible: string): (SectionFiche & { module: string })[] {
+  return MODULES_INSTALLES.flatMap((m) => (m.sections ?? []).filter((x) => x.cible === cible).map((x) => ({ ...x, module: m.id }))).sort((a, b) => (a.ordre ?? 100) - (b.ordre ?? 100));
 }

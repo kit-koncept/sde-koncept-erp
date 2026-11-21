@@ -29,7 +29,7 @@ export default async function LayoutApplication({ children }: { children: React.
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="w-full shrink-0 bg-slate-900 text-slate-100 md:w-64">
+      <aside className="w-full shrink-0 bg-slate-900 text-slate-100 md:w-64 print:hidden">
         <div className="flex items-center gap-3 px-5 py-4">
           {societe?.logoType ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -50,7 +50,7 @@ export default async function LayoutApplication({ children }: { children: React.
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-end gap-4 border-b border-slate-200 bg-white px-4 py-3 text-sm md:px-6">
+        <header className="flex items-center justify-end print:hidden gap-4 border-b border-slate-200 bg-white px-4 py-3 text-sm md:px-6">
           <Link href="/mon-compte" className="text-slate-700 hover:underline">
             {session.nom} · {session.roleLibelle}
           </Link>
@@ -60,7 +60,7 @@ export default async function LayoutApplication({ children }: { children: React.
             </button>
           </form>
         </header>
-        <main className="flex-1 px-4 py-6 md:px-8">{children}</main>
+        <main className="flex-1 px-4 py-6 md:px-8 print:p-0">{children}</main>
       </div>
     </div>
   );

@@ -11,6 +11,10 @@ export const LIBELLES_ACTIONS: Record<string, string> = {
   DESACTIVATION: "Désactivation / archivage",
   CHANGEMENT_MOT_DE_PASSE: "Changement de mot de passe",
   EXPORT: "Export",
+  VALIDATION: "Validation",
+  ANNULATION: "Annulation",
+  TRANSFORMATION: "Transformation",
+  REGLEMENT: "Règlement",
 };
 
 /** "raisonSociale" → "raison sociale" ; "delaiPaiementJours" → "delai paiement jours". */

@@ -5,7 +5,8 @@ Il ne fonctionne pas seul : il est monté dans `modules/__ID__/` de la plateform
 (sous-module Git). Lire le `README.md` et le `docs/ARCHITECTURE.md` de la plateforme.
 
 - Français partout (code métier, interface, commits, docs).
-- Importer uniquement depuis `@sdek/noyau/*` (jamais depuis `src/` de la plateforme).
+- Importer uniquement depuis `@sdek/noyau/*` et, pour les modules déclarés dans `dependances`,
+  depuis leurs `services` (`@sdek/module-<id>/services`) — jamais depuis `src/` de la plateforme.
 - Chaque page déclare sa permission dans `index.ts` ; chaque action serveur commence
   par `exigerPermission("__PERM__.…")` et trace ses écritures avec `journaliser(...)`.
 - Montants FCFA entiers (`Decimal(14,0)`), taxes via `calculerTotaux`, numéros via

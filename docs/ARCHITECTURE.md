@@ -50,6 +50,13 @@ Un module n'importe **que** depuis `@sdek/noyau/*` :
 | `@sdek/noyau/modules` | Types `ManifesteModule`, `ModuleDef`, `PropsPageModule`, `Indicateur` |
 | `@sdek/noyau/pagination` | `paginer`, `lienPage` (10 lignes par page) |
 | `@sdek/noyau/roles` | `listerRoles`, `rolesParametrables` |
+| `@sdek/noyau/documents` | Lignes de documents : `calculerDocument`, `lireLignes`, `lireMontant`, `MODES_REGLEMENT`, `statutPaiement` |
+| `@sdek/noyau/referentiels` | `taxesActives`, `comptesTresorerie`, `societe`, `nomsUtilisateurs`, `utilisateursActifs` |
+| `@sdek/noyau/dates` | Dates à l'heure du Gabon : `date`, `dateSaisie`, `valeurDate`, `joursEntre`… |
+| `@sdek/noyau/fichiers` | `lireFichier`, `reponseFichier` (pièces jointes ≤ 5 Mo stockées en base) |
+| `@sdek/noyau/ui/editeur-lignes` | Éditeur de lignes (client) avec totaux et taxes en direct |
+| `@sdek/noyau/ui/document` | Mise en page imprimable : `EnTeteDocument`, `TableauLignes`, `BlocTotaux`, `PiedDocument`, `montantEnLettres` |
+| `@sdek/noyau/ui/bouton-imprimer` | Bouton « Imprimer / PDF » |
 | `@sdek/noyau/periodes` | Périodes jour → année, `lirePeriode`, `dansPeriode`, `decalerPeriode` |
 | `@sdek/noyau/tableaux-de-bord` | Liste des 6 tableaux de bord |
 | `@sdek/noyau/ui/periode` | `SelecteurPeriode`, `Chiffre`, `Barres` |
@@ -78,6 +85,10 @@ restent indépendants :
 - Un module peut **lire** les tables du socle (ex. liste des utilisateurs) via `@sdek/noyau/db`, sans jamais y écrire.
 - Un module qui en utilise un autre le déclare dans `dependances` : la plateforme
   refuse de se construire si la dépendance n'est pas installée.
+- Un module peut **lire** les tables d'un module dont il dépend. Pour **écrire** chez lui
+  (ex. Ventes qui crée une sortie de stock), il passe par les fonctions que ce module
+  exporte dans `services.ts` (`import { … } from "@sdek/module-stock/services"`) :
+  chaque module reste seul responsable de ses règles.
 
 ## Cycle de vie
 

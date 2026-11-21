@@ -12,7 +12,11 @@ export type ActionAudit =
   | "ACTIVATION"
   | "DESACTIVATION"
   | "CHANGEMENT_MOT_DE_PASSE"
-  | "EXPORT";
+  | "EXPORT"
+  | "VALIDATION"
+  | "ANNULATION"
+  | "TRANSFORMATION"
+  | "REGLEMENT";
 
 /** Trace une action. Ne bloque jamais l'action métier en cas d'erreur. */
 export async function journaliser(params: {

@@ -2,7 +2,7 @@
 // Relançable sans risque : ne remplace jamais une valeur déjà modifiée.
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { synchroniserDroits } from "../scripts/droits";
+import { synchroniserDroits, synchroniserRoles, synchroniserSequences } from "../scripts/droits";
 import { MANIFESTES_INSTALLES } from "../src/modules/manifestes.generated";
 import { manifesteSocle } from "../src/modules/socle";
 
@@ -10,6 +10,7 @@ const db = new PrismaClient();
 const annee = new Date().getFullYear();
 
 async function main() {
+  await synchroniserRoles(db);
   await db.societe.upsert({
     where: { id: 1 },
     update: {},
@@ -78,6 +79,7 @@ async function main() {
   }
 
   await synchroniserDroits(db, [manifesteSocle, ...MANIFESTES_INSTALLES]);
+  await synchroniserSequences(db, [manifesteSocle, ...MANIFESTES_INSTALLES]);
 
   console.log("Données initiales en place.");
 }

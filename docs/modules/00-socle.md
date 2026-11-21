@@ -14,15 +14,22 @@ société, taxes, numérotation des documents, journal d'activité, registre des
 | Taxes | `/parametres/taxes` | idem |
 | Numérotation | `/parametres/numerotation` | idem |
 | Utilisateurs | `/utilisateurs` | `utilisateurs.gerer` |
+| Rôles | `/parametres/roles` | `utilisateurs.gerer` |
 | Droits par rôle | `/parametres/droits` | `utilisateurs.gerer` |
+| Droits d'un utilisateur | `/utilisateurs/<id>/droits` | `utilisateurs.gerer` |
 | Journal d'activité | `/journal` | `journal.voir` |
 | Tableaux de bord | `/tableaux-de-bord/<global\|commercial\|financier\|administratif\|technique\|delais>` | `tableau_de_bord.<id>` |
 
 ## Rôles et droits
 
-Rôles : **Administrateur** et **Direction générale (DG)** ont tous les droits d'office.
-Les autres rôles (Direction, Commercial, Comptabilité, Technique, Consultation seule)
-ont les droits cochés dans *Droits par rôle*.
+Les rôles sont enregistrés en base (table `roles`) :
+- **Administrateur** et **Direction générale (DG)** : tous les droits d'office (rôles « système »).
+- Rôles de base : Direction, Commercial, Comptabilité, **Secrétariat**, Technique / Chantier,
+  **Chef de chantier**, Consultation seule. Renommables et désactivables, pas supprimables.
+- **Rôles créés** depuis *Administration → Rôles*, éventuellement en copiant les droits d'un rôle existant.
+
+Droits d'un utilisateur = droits de son rôle **+ droits accordés − droits retirés** individuellement
+(*Utilisateurs → Droits*). 🔒 « Gérer les utilisateurs et les droits » reste réservé à l'administrateur et à la DG.
 
 | Droit | Direction | Commercial | Comptabilité | Technique | Consultation |
 |---|:-:|:-:|:-:|:-:|:-:|
@@ -61,7 +68,7 @@ Contenu prévu (à valider, question Q6 de `SUIVI.md`) :
 
 ## Tables
 `utilisateurs`, `societe` (1 ligne), `taxes`, `sequences_documents`, `journal_audit`,
-`permissions`, `droits_roles`.
+`permissions`, `roles`, `droits_roles`, `droits_utilisateurs`.
 
 ## Règles de gestion
 - **Sécurité** : mot de passe ≥ 8 caractères avec lettre et chiffre, chiffré (bcrypt).
@@ -85,7 +92,15 @@ formatFCFA(1234567)                             // "1 234 567 FCFA"
 journaliser({ utilisateurId, action, entite, entiteId, details })
 ```
 
+## Autres fonctions (1.3)
+- **Logo** de la société (PNG / JPEG / WebP ≤ 1 Mo), stocké en base, servi par `/api/societe/logo`.
+- **Listes paginées** à 10 lignes (`@sdek/noyau/pagination` + `BarrePagination`).
+- **Journal** : filtres utilisateur, action, élément, période ; détails en clair ; lien vers l'élément.
+- Les modules déclarent leurs **compteurs de numérotation** (`sequences`) et les **noms de leurs éléments** (`entites`) dans le manifeste.
+
 ## Historique
+- **1.3.0** (21/11/2026) — Rôles personnalisables, Secrétariat et Chef de chantier, droits individuels ; logo ;
+  pagination 10 ; numérotation compacte ; journal filtrable et lisible ; séquences et entités déclarées par les modules.
 - **1.2.0** (12/11/2026) — Rôle Direction générale ; gestion des utilisateurs réservée ; légende des droits ;
   6 tableaux de bord avec sélecteur de période ; menu « Accueil ».
 - **1.0.0** (01/11/2026) — Première livraison, validée.

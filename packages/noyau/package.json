@@ -1,6 +1,6 @@
 {
   "name": "@sdek/noyau",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Noyau commun de la plateforme SDE Koncept : base de données, sécurité, droits, taxes, numérotation, journal, interface.",
   "exports": {
@@ -11,7 +11,9 @@
     "./money": "./src/money.ts",
     "./numerotation": "./src/numerotation.ts",
     "./numerotation-format": "./src/numerotation-format.ts",
+    "./pagination": "./src/pagination.ts",
     "./periodes": "./src/periodes.ts",
+    "./roles": "./src/roles.ts",
     "./tableaux-de-bord": "./src/tableaux-de-bord.ts",
     "./taxes": "./src/taxes.ts",
     "./auth/current-user": "./src/auth/current-user.ts",

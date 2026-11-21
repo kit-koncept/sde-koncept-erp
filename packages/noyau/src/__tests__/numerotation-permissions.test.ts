@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formaterNumero } from "../numerotation-format";
-import { aLaPermission, peut } from "../auth/permissions";
+import { aLaPermission, codeRole, droitsEffectifs, peut } from "../auth/permissions";
 import { motDePasseValide } from "../auth/password";
 
 describe("formaterNumero", () => {
@@ -27,9 +27,22 @@ describe("permissions", () => {
     expect(aLaPermission("COMMERCIAL", droitsCommercial, "tiers.gerer")).toBe(true);
     expect(aLaPermission("COMMERCIAL", droitsCommercial, "utilisateurs.gerer")).toBe(false);
   });
-  it("rôle inconnu ou absent : aucun droit", () => {
-    expect(aLaPermission("PIRATE", droitsCommercial, "tiers.voir")).toBe(false);
+  it("rôle absent : aucun droit ; rôle créé : seulement ses droits", () => {
     expect(aLaPermission(undefined, droitsCommercial, "tiers.voir")).toBe(false);
+    expect(aLaPermission("RESPONSABLE_ACHATS", new Set(["tiers.fournisseurs"]), "tiers.fournisseurs")).toBe(true);
+    expect(aLaPermission("RESPONSABLE_ACHATS", new Set(["tiers.fournisseurs"]), "tiers.gerer")).toBe(false);
+  });
+  it("droits effectifs : rôle + accordés − retirés, jamais les droits réservés", () => {
+    const d = droitsEffectifs(["tiers.voir", "tiers.gerer"], [
+      { permissionCode: "tiers.exporter", accorde: true },
+      { permissionCode: "tiers.gerer", accorde: false },
+      { permissionCode: "utilisateurs.gerer", accorde: true },
+    ]);
+    expect([...d].sort()).toEqual(["tiers.exporter", "tiers.voir"]);
+  });
+  it("code d'un rôle créé", () => {
+    expect(codeRole("Responsable achats")).toBe("RESPONSABLE_ACHATS");
+    expect(codeRole("  Chef d'équipe / VRD ")).toBe("CHEF_D_EQUIPE_VRD");
   });
   it("raccourci peut(session, …)", () => {
     expect(peut({ role: "COMMERCIAL", droits: droitsCommercial }, "tiers.voir")).toBe(true);

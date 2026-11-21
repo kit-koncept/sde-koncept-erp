@@ -29,7 +29,6 @@ const schema = z.object({
     .transform((v) => (v === "" ? null : v))
     .refine((v) => v === null || z.string().email().safeParse(v).success),
   siteWeb: optionnel,
-  logoUrl: optionnel,
   banque: optionnel,
   coordonneesBancaires: optionnel,
   associes: z.string().trim().max(2000).transform((v) => (v === "" ? null : v)),
@@ -48,4 +47,35 @@ export async function enregistrerSociete(formData: FormData) {
 
   revalidatePath("/parametres/societe");
   redirect("/parametres/societe?ok=enregistre");
+}
+
+const TYPES_LOGO = ["image/png", "image/jpeg", "image/webp"];
+const TAILLE_MAX_LOGO = 1024 * 1024; // 1 Mo
+
+export async function enregistrerLogo(formData: FormData) {
+  const session = await exigerPermission("parametres.gerer");
+  const fichier = formData.get("logo");
+  if (!(fichier instanceof File) || fichier.size === 0) redirect("/parametres/societe?erreur=logo-absent");
+  if (!TYPES_LOGO.includes(fichier.type)) redirect("/parametres/societe?erreur=logo-format");
+  if (fichier.size > TAILLE_MAX_LOGO) redirect("/parametres/societe?erreur=logo-taille");
+
+  const octets = Buffer.from(await fichier.arrayBuffer());
+  await db.societe.update({ where: { id: 1 }, data: { logo: octets, logoType: fichier.type, logoModifieLe: new Date() } });
+  await journaliser({
+    utilisateurId: session.userId,
+    action: "MODIFICATION",
+    entite: "Societe",
+    entiteId: 1,
+    details: { logo: `${fichier.name} (${Math.round(fichier.size / 1024)} Ko)` },
+  });
+  revalidatePath("/", "layout");
+  redirect("/parametres/societe?ok=logo-enregistre");
+}
+
+export async function supprimerLogo() {
+  const session = await exigerPermission("parametres.gerer");
+  await db.societe.update({ where: { id: 1 }, data: { logo: null, logoType: null, logoModifieLe: new Date() } });
+  await journaliser({ utilisateurId: session.userId, action: "SUPPRESSION", entite: "Societe", entiteId: 1, details: { logo: "supprimé" } });
+  revalidatePath("/", "layout");
+  redirect("/parametres/societe?ok=logo-supprime");
 }

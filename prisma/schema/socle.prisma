@@ -20,14 +20,24 @@ datasource db {
 // UTILISATEURS & DROITS
 // -----------------------------------------------------------------------------
 
-enum Role {
-  ADMIN       // Tout, y compris paramètres et utilisateurs (gestion technique)
-  DG          // Direction générale : tout, y compris utilisateurs et droits
-  DIRECTION   // Autres membres de la direction : droits paramétrables
-  COMMERCIAL  // Tiers, devis, commandes
-  COMPTABLE   // Factures, règlements, frais, trésorerie
-  TECHNIQUE   // Chantiers, réunions, photos, stock
-  LECTURE     // Consultation seule
+/// Rôles : ceux de base (créés à l'installation) et ceux créés depuis l'application.
+/// ADMIN et DG sont des rôles « système » : tous les droits, non modifiables.
+model Role {
+  code              String        @id // ex. "COMMERCIAL", "RESPONSABLE_ACHATS"
+  libelle           String
+  description       String?
+  systeme           Boolean       @default(false)
+  /// Rôle livré avec la plateforme (ne peut pas être supprimé)
+  deBase            Boolean       @default(false) @map("de_base")
+  /// Les droits par défaut des modules lui ont déjà été appliqués
+  droitsInitialises Boolean       @default(false) @map("droits_initialises")
+  ordre             Int           @default(100)
+  actif             Boolean       @default(true)
+  creeLe            DateTime      @default(now()) @map("cree_le")
+  utilisateurs      Utilisateur[]
+  droits            DroitRole[]
+
+  @@map("roles")
 }
 
 model Utilisateur {
@@ -36,13 +46,15 @@ model Utilisateur {
   nom                   String
   telephone             String?
   motDePasseHash        String         @map("mot_de_passe_hash")
-  role                  Role           @default(LECTURE)
+  role                  String         @default("LECTURE")
+  roleDef               Role           @relation(fields: [role], references: [code], onUpdate: Cascade, onDelete: Restrict)
   actif                 Boolean        @default(true)
   doitChangerMotDePasse Boolean        @default(true) @map("doit_changer_mot_de_passe")
   derniereConnexion     DateTime?      @map("derniere_connexion")
   creeLe                DateTime       @default(now()) @map("cree_le")
   modifieLe             DateTime       @updatedAt @map("modifie_le")
   journal               JournalAudit[]
+  droitsSpecifiques     DroitUtilisateur[]
 
   @@map("utilisateurs")
 }
@@ -66,7 +78,9 @@ model Societe {
   telephone      String?
   email          String?
   siteWeb        String?  @map("site_web")
-  logoUrl        String?  @map("logo_url")
+  logo           Bytes?   // image du logo (PNG, JPEG ou WebP, 1 Mo max)
+  logoType       String?  @map("logo_type")
+  logoModifieLe  DateTime? @map("logo_modifie_le")
   devise         String   @default("XAF") // Franc CFA (BEAC)
   banque         String?
   coordonneesBancaires String? @map("coordonnees_bancaires")
@@ -157,15 +171,30 @@ model Permission {
   libelle  String
   module   String      // identifiant du module qui la déclare
   droits   DroitRole[]
+  droitsUtilisateurs DroitUtilisateur[]
 
   @@map("permissions")
 }
 
 model DroitRole {
-  role           Role
+  role           String
+  roleDef        Role       @relation(fields: [role], references: [code], onUpdate: Cascade, onDelete: Cascade)
   permissionCode String     @map("permission_code")
   permission     Permission @relation(fields: [permissionCode], references: [code], onDelete: Cascade)
 
   @@id([role, permissionCode])
   @@map("droits_roles")
+}
+
+/// Exceptions individuelles : un droit accordé (accorde = true) ou retiré
+/// (accorde = false) à un utilisateur précis, en plus de son rôle.
+model DroitUtilisateur {
+  utilisateurId  String      @map("utilisateur_id")
+  utilisateur    Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  permissionCode String      @map("permission_code")
+  permission     Permission  @relation(fields: [permissionCode], references: [code], onDelete: Cascade)
+  accorde        Boolean
+
+  @@id([utilisateurId, permissionCode])
+  @@map("droits_utilisateurs")
 }

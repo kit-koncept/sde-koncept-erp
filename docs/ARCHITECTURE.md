@@ -29,7 +29,7 @@ kit-koncept/sde-koncept-erp            ← PLATEFORME HÔTE (ce dépôt)
 | Fichier | Rôle |
 |---|---|
 | `package.json` | Nom `@sdek/module-<id>`, version |
-| `manifeste.ts` | Données pures : id, numéro, nom, version, dépendances, **permissions** (avec rôles par défaut), **menu** |
+| `manifeste.ts` | Données pures : id, numéro, nom, version, dépendances, **permissions** (avec rôles par défaut), **menu**, **séquences** de numérotation, noms des **entités** du journal |
 | `index.ts` | Manifeste + **routes** : `{ chemin: "clients/:id", permission, Page }` et, au besoin, **routes API** (`api`) pour les fichiers (export Excel…) |
 | `pages/`, `actions.ts`… | Pages (composants serveur React) et actions serveur |
 | `prisma/*.prisma` | Modèles de données du module |
@@ -48,6 +48,8 @@ Un module n'importe **que** depuis `@sdek/noyau/*` :
 | `@sdek/noyau/money` | `formatFCFA`, `arrondiFCFA` |
 | `@sdek/noyau/ui` | Composants d'interface |
 | `@sdek/noyau/modules` | Types `ManifesteModule`, `ModuleDef`, `PropsPageModule`, `Indicateur` |
+| `@sdek/noyau/pagination` | `paginer`, `lienPage` (10 lignes par page) |
+| `@sdek/noyau/roles` | `listerRoles`, `rolesParametrables` |
 | `@sdek/noyau/periodes` | Périodes jour → année, `lirePeriode`, `dansPeriode`, `decalerPeriode` |
 | `@sdek/noyau/tableaux-de-bord` | Liste des 6 tableaux de bord |
 | `@sdek/noyau/ui/periode` | `SelecteurPeriode`, `Chiffre`, `Barres` |

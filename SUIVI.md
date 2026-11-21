@@ -18,8 +18,8 @@ Légende des statuts :
 
 | # | Module | Dépôt | Statut | Version | PR | Livré le | Validé le | Validé par |
 |---|--------|-------|--------|---------|----|----------|-----------|------------|
-| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.1 validé · 👀 1.2 en revue | 1.2.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) | 12/11/2026 | 01/11/2026 (1.1) | Direction |
-| 1 | Tiers : prospects, clients, fournisseurs, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ✅ 1.0 validé · 👀 1.1 en revue | 1.1.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · [#2](https://github.com/kit-koncept/sde-module-tiers/pull/2) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) | 12/11/2026 | 01/11/2026 (1.0) | Direction |
+| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.2 validé · 👀 1.3 en revue | 1.3.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) | 21/11/2026 | 12/11/2026 (1.2) | Direction |
+| 1 | Tiers : prospects, clients, fournisseurs, prestataires, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ✅ 1.1 validé · 👀 1.2 en revue | 1.2.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · [#2](https://github.com/kit-koncept/sde-module-tiers/pull/2) · [#3](https://github.com/kit-koncept/sde-module-tiers/pull/3) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) | 21/11/2026 | 12/11/2026 (1.1) | Direction |
 | 2 | Produits & tarifs (achat / vente, nomenclatures) | `sde-module-produits` | ⏳ À faire | | | | | |
 | 3 | Stock (mouvements, valeur, rotation) | `sde-module-stock` | ⏳ À faire | | | | | |
 | 4 | Ventes : devis → commande → acompte → BL → facture | `sde-module-ventes` | ⏳ À faire | | | | | |
@@ -50,6 +50,10 @@ Légende des statuts :
 | 12/11/2026 | Rôle **Direction générale (DG)** créé (Bruno Ortiz) : tous les droits. La gestion des utilisateurs et des droits est **réservée à l'administrateur et à la DG**, elle ne peut être donnée à aucun autre rôle. |
 | 12/11/2026 | **6 tableaux de bord** : Global, Commercial, Financier, Administratif, Technique, Délais de réalisation ; un droit d'accès par tableau ; chaque module y ajoute ses indicateurs. |
 | 12/11/2026 | **Analyse par période** commune à toute la plateforme : jour, semaine, mois, trimestre, semestre, année, dates libres ; comparaison avec la période précédente. |
+| 21/11/2026 | Socle 1.2 et Tiers 1.1 **validés** et fusionnés (PR plateforme #4, PR module #2). |
+| 21/11/2026 | **Rôles personnalisables** : les rôles sont en base ; rôles de base ajoutés **Secrétariat** et **Chef de chantier** ; création de rôles depuis l'application ; **droits individuels** (accorder / retirer un droit à une personne précise). |
+| 21/11/2026 | Fiche **Prestataire** (numéro `PRE-`), avec type de structure (entreprise individuelle, sous-traitant indépendant, TPE, PME, grande entreprise) et effectif ; **métiers** modifiables pour fournisseurs et prestataires. |
+| 21/11/2026 | Toutes les listes : **10 lignes par page** avec Précédent / Suivant. |
 
 ---
 
@@ -62,6 +66,7 @@ Remarques de la direction (12/11/2026), à respecter dans les modules concernés
 | E1 | Devis, bons de commande, factures d'acompte, bons de livraison, factures et avoirs sont **rattachés au client** et visibles dans son **compte client**, classés par date avec leur historique (création, envoi, modification, paiement…). | 4 Ventes · 1 Tiers (fiche client, section « Documents ») |
 | E2 | Chaque type de document est **retrouvable à tout moment** : liste par jour, semaine, mois, trimestre, semestre, année ou dates libres (« à un jour J, tous les devis… »), classée dans l'ordre chronologique. | 4 Ventes · 5 Achats |
 | E3 | **Statistiques par période** (mêmes périodes) pour connaître l'activité à un instant T : nombre et montant de devis, commandes, factures, avoirs, encaissements ; par client, par produit, par commercial ; comparaison avec la période précédente. | 4 Ventes · 8 Marges & statistiques · tableaux de bord |
+| E5 | Les fournisseurs et prestataires sont classés par **métiers** (liste modifiable) ; les futurs modules Achats et Chantiers BTP s'en serviront pour choisir un sous-traitant. | 5 Achats · 9 BTP (Tiers 1.2 : en place) |
 | E4 | Tableaux de bord **Global, Financier, Administratif, Commercial, Technique, Délais de réalisation**, chacun réservé aux rôles autorisés. | Tous (socle 1.2 : en place) |
 
 ---
@@ -74,6 +79,7 @@ Remarques de la direction (12/11/2026), à respecter dans les modules concernés
 | Q2 | La **CSS 1 %** s'applique-t-elle uniquement aux fournitures, ou aussi aux prestations ? | Comptable | |
 | Q3 | Formats de numérotation souhaités (ex. `DEV-2026-0001`) : à confirmer ou modifier dans Paramètres → Numérotation. | Direction | |
 | Q5 | Créer un jeton GitHub en lecture seule et l'ajouter comme secret `MODULES_TOKEN` (plateforme) et `PLATEFORME_TOKEN` (modules). | Direction | ✅ Fait le 01/11/2026 |
+| Q7 | Valider la liste des **types de structure** des prestataires (entreprise individuelle, sous-traitant indépendant, TPE, PME, grande entreprise) — « définition à améliorer ». | Direction | |
 | Q6 | Valider le contenu de chaque tableau de bord (proposition dans `docs/modules/00-socle.md`, section « Tableaux de bord »). | Direction | |
 | Q4 | Envoyer le **logo**, le **modèle d'en-tête / pied de page** et le **devis exemple** (nécessaires pour le modèle PDF et le module Ventes). | Direction | |
 
@@ -81,7 +87,42 @@ Remarques de la direction (12/11/2026), à respecter dans les modules concernés
 
 ## Journal des livraisons
 
-### Socle 1.2 + Tiers 1.1 — remarques de la direction · livré le 12/11/2026 · 👀 en revue
+### Socle 1.3 + Tiers 1.2 — 2e bloc de remarques (13 points) · livré le 21/11/2026 · 👀 en revue
+
+| # | Remarque | Réponse |
+|---|---|---|
+| 1 | Documents rattachés au client, retrouvables par période | Exigences E1–E3 (module Ventes) ; sélecteur de période en place depuis 1.2 |
+| 2 | Colonne « lecture seule », tableaux de bord | Fait en 1.2 (légende, 6 tableaux) |
+| 3 | Utilisateurs et droits réservés DG + administrateur | Fait en 1.2 |
+| 4 | Téléphone / email qui débordent | Fait en 1.1 |
+| 5 | Fiche Prestataires | ✅ nouvelle fiche `PRE-`, type de structure, effectif |
+| 6 | Emails et sites cliquables | ✅ email → messagerie, site → navigateur (même saisi sans « https:// »), WhatsApp → wa.me |
+| 7 | Métiers des fournisseurs / partenaires | ✅ liste modifiable (17 métiers de départ), choix multiple, filtre, page « Métiers » avec regroupement |
+| 8 | Plusieurs numéros de téléphone | ✅ numéro principal + autant de numéros que nécessaire (fixe, mobile, WhatsApp, fax), dès la création |
+| 9 | Repasser par l'onglet pour créer une nouvelle fiche | ✅ bouton « Enregistrer et créer un autre » + bouton « Nouveau … » sur chaque fiche |
+| 10 | Envoi du logo | ✅ PNG / JPEG / WebP ≤ 1 Mo ; affiché dans le menu et sur la page de connexion |
+| 11 | Listes lisibles, 10 lignes, Précédent / Suivant | ✅ numérotation compacte, utilisateurs, rôles, journal, listes tiers |
+| 12 | Revoir les rôles | ✅ rôles Secrétariat et Chef de chantier ; création de rôles (avec copie des droits d'un rôle existant) ; droits individuels par utilisateur |
+| 13 | Journal des logs | ✅ filtres utilisateur / action / élément / période, détails en clair, liens vers les éléments |
+
+**Vérifications effectuées avant livraison**
+- 76 tests automatiques : ✅ · typecheck, lint, compilation : ✅
+- Installation sur une base vide (migrations + données initiales) : ✅ ; migration des rôles sur la base existante **sans perte** (utilisateurs et droits conservés) : ✅
+- Navigateur : logo envoyé (menu + connexion) ; numérotation 2 pages ; rôle « Responsable achats » créé à partir de Comptabilité (7 droits copiés) ; commercial avec export accordé (fichier reçu) et création de prospect retirée (refusée) ; prestataire créé avec 2 métiers et 2 numéros via « Enregistrer et créer un autre » ; ajout d'un fax sur la fiche ; liens site / email / WhatsApp ; page Métiers → liste filtrée ; export Excel avec métiers et numéros ; journal filtré « Création » avec détails lisibles : ✅
+
+**Après fusion, en local** : `mettre-a-jour-sde-koncept.bat` (il applique les migrations et initialise les nouveaux rôles).
+
+**Checklist de validation**
+- [ ] Envoyer le logo de SDE Koncept (Administration → Société).
+- [ ] Créer un rôle (Administration → Rôles), cocher ses droits, l'attribuer à un utilisateur.
+- [ ] Donner un droit individuel à un utilisateur (Utilisateurs → Droits).
+- [ ] Créer 2 prestataires avec « Enregistrer et créer un autre », avec métiers et plusieurs numéros.
+- [ ] Vérifier la page Métiers et le filtre par métier.
+- [ ] Filtrer le journal par personne et par période.
+- [ ] Valider les types de structure (Q7).
+- [ ] **Validé** → fusion des PR (plateforme #5 d'abord, puis module #3).
+
+### Socle 1.2 + Tiers 1.1 — remarques de la direction · livré le 12/11/2026 · ✅ validé
 
 Réponse au premier bloc de remarques (droits, tableaux de bord, statistiques par période, affichage).
 

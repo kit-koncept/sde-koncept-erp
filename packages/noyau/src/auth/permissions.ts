@@ -1,53 +1,35 @@
 // Rôles et vérification des droits.
-// Les permissions sont déclarées par chaque module (socle compris) dans son
-// manifeste ; la plateforme les enregistre en base (tables `permissions` et
-// `droits_roles`) avec leurs rôles par défaut. L'administrateur et la
-// Direction générale ajustent ensuite les droits de chaque rôle.
+// - Les rôles sont enregistrés en base (table `roles`) : rôles de base livrés avec
+//   la plateforme + rôles créés depuis l'application (Administration → Rôles).
+// - Les permissions sont déclarées par chaque module dans son manifeste.
+// - Droits effectifs d'un utilisateur = droits de son rôle
+//   + droits accordés individuellement − droits retirés individuellement.
+// - ADMIN et DG ont toujours tous les droits.
 
-export const ROLES = [
+/** Rôles livrés avec la plateforme (utilisables dans `rolesParDefaut` des manifestes). */
+export const ROLES_DE_BASE = [
   "ADMIN",
   "DG",
   "DIRECTION",
   "COMMERCIAL",
   "COMPTABLE",
+  "SECRETARIAT",
   "TECHNIQUE",
+  "CHEF_CHANTIER",
   "LECTURE",
 ] as const;
 
-export type RoleCode = (typeof ROLES)[number];
-
-export const LIBELLES_ROLES: Record<RoleCode, string> = {
-  ADMIN: "Administrateur",
-  DG: "Direction générale (DG)",
-  DIRECTION: "Direction",
-  COMMERCIAL: "Commercial",
-  COMPTABLE: "Comptabilité",
-  TECHNIQUE: "Technique / Chantier",
-  LECTURE: "Consultation seule",
-};
-
-/** Ce que recouvre chaque rôle (affiché dans « Droits par rôle » et « Utilisateurs »). */
-export const DESCRIPTIONS_ROLES: Record<RoleCode, string> = {
-  ADMIN: "Gestion technique de l'application. Tous les droits, y compris utilisateurs et droits.",
-  DG: "Direction générale. Tous les droits, y compris utilisateurs et droits.",
-  DIRECTION: "Autres membres de la direction : droits cochés ci-dessous.",
-  COMMERCIAL: "Prospection, clients, devis.",
-  COMPTABLE: "Factures, règlements, fournisseurs, frais, trésorerie.",
-  TECHNIQUE: "Chantiers, réunions, stock.",
-  LECTURE: "Consultation uniquement (stagiaire, auditeur…) : ne voit que ce qui est coché.",
-};
+/** Rôle de base. Les rôles créés depuis l'application ont un code libre (string). */
+export type RoleCode = (typeof ROLES_DE_BASE)[number];
 
 /** Rôles qui ont toujours tous les droits, sans ligne dans `droits_roles`. */
-export const ROLES_TOUS_DROITS: readonly RoleCode[] = ["ADMIN", "DG"];
+export const ROLES_TOUS_DROITS: readonly string[] = ["ADMIN", "DG"];
 
 /**
- * Droits réservés à l'administrateur et à la DG : ils ne peuvent pas être
- * attribués à un autre rôle, même par erreur dans « Droits par rôle ».
+ * Droits réservés à l'administrateur et à la DG : ils ne peuvent être attribués
+ * ni à un autre rôle ni individuellement.
  */
 export const PERMISSIONS_RESERVEES: readonly string[] = ["utilisateurs.gerer"];
-
-/** Rôles dont les droits se règlent dans la page « Droits par rôle ». */
-export const ROLES_PARAMETRABLES: readonly RoleCode[] = ROLES.filter((r) => !ROLES_TOUS_DROITS.includes(r));
 
 /** Code de permission, au format "<module>.<action>" (ex. "tiers.gerer"). */
 export type Permission = string;
@@ -55,13 +37,9 @@ export type Permission = string;
 export const FORMAT_PERMISSION = /^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/;
 
 /** Vérifie un droit. L'administrateur et la DG ont toujours tous les droits. */
-export function aLaPermission(
-  role: string | undefined | null,
-  droits: ReadonlySet<string>,
-  permission: Permission,
-): boolean {
-  if (!role || !(ROLES as readonly string[]).includes(role)) return false;
-  if (ROLES_TOUS_DROITS.includes(role as RoleCode)) return true;
+export function aLaPermission(role: string | undefined | null, droits: ReadonlySet<string>, permission: Permission): boolean {
+  if (!role) return false;
+  if (ROLES_TOUS_DROITS.includes(role)) return true;
   if (PERMISSIONS_RESERVEES.includes(permission)) return false;
   return droits.has(permission);
 }
@@ -69,4 +47,32 @@ export function aLaPermission(
 /** Raccourci : `peut(session, "tiers.gerer")`. */
 export function peut(session: { role: string; droits: ReadonlySet<string> }, permission: Permission): boolean {
   return aLaPermission(session.role, session.droits, permission);
+}
+
+/**
+ * Droits effectifs : ceux du rôle, plus les exceptions individuelles
+ * (accordé = ajouté, retiré = enlevé). Les droits réservés ne passent jamais.
+ */
+export function droitsEffectifs(
+  droitsDuRole: Iterable<string>,
+  exceptions: { permissionCode: string; accorde: boolean }[],
+): Set<string> {
+  const droits = new Set(droitsDuRole);
+  for (const e of exceptions) {
+    if (e.accorde) droits.add(e.permissionCode);
+    else droits.delete(e.permissionCode);
+  }
+  for (const r of PERMISSIONS_RESERVEES) droits.delete(r);
+  return droits;
+}
+
+/** Code d'un nouveau rôle à partir de son libellé : « Responsable achats » → "RESPONSABLE_ACHATS". */
+export function codeRole(libelle: string): string {
+  return libelle
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 40);
 }

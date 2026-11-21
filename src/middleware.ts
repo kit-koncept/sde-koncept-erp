@@ -7,7 +7,8 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const session = await verifierSession(req.cookies.get(NOM_COOKIE_SESSION)?.value);
 
-  if (pathname.startsWith("/deconnexion")) return NextResponse.next();
+  // Pages publiques : déconnexion et logo (affiché aussi sur la page de connexion)
+  if (pathname.startsWith("/deconnexion") || pathname === "/api/societe/logo") return NextResponse.next();
 
   if (pathname.startsWith("/connexion")) {
     if (session) return NextResponse.redirect(new URL("/", req.url));

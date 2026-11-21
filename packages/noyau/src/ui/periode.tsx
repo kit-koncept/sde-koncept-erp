@@ -12,11 +12,22 @@ import {
   type Periode,
 } from "../periodes";
 
-function lien(base: string, params: Record<string, string>): string {
+function lienBase(base: string, params: Record<string, string>): string {
   return `${base}?${new URLSearchParams(params).toString()}`;
 }
 
-export function SelecteurPeriode({ periode, base }: { periode: Periode; base: string }) {
+export function SelecteurPeriode({
+  periode,
+  base,
+  autres = {},
+}: {
+  periode: Periode;
+  base: string;
+  /** Autres paramètres d'URL à conserver (filtres de la page). */
+  autres?: Record<string, string | undefined>;
+}) {
+  const garder = Object.fromEntries(Object.entries(autres).filter((e): e is [string, string] => !!e[1] && e[0] !== "page"));
+  const lien = (b: string, params: Record<string, string>) => lienBase(b, { ...garder, ...params });
   const precedente = decalerPeriode(periode, -1);
   const suivante = decalerPeriode(periode, 1);
   const finIncluse = new Date(periode.fin.getTime() - 86_400_000);
@@ -51,6 +62,9 @@ export function SelecteurPeriode({ periode, base }: { periode: Periode; base: st
 
         <form method="get" action={base} className="flex flex-wrap items-end gap-2 text-sm">
           <input type="hidden" name="periode" value="personnalisee" />
+          {Object.entries(garder).map(([k, v]) => (
+            <input key={k} type="hidden" name={k} value={v} />
+          ))}
           <label className="text-slate-600">
             Du
             <input type="date" name="du" defaultValue={dateIso(periode.debut)} required className="ml-1 rounded-md border border-slate-300 px-2 py-1" />

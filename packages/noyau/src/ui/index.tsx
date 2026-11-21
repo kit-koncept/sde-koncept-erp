@@ -120,3 +120,51 @@ export function Tableau({ entetes, children }: { entetes: string[]; children: Re
     </div>
   );
 }
+
+/** Barre de navigation entre pages : « 1–10 sur 23 », Précédent / Suivant. */
+export function BarrePagination({
+  page,
+  pages,
+  total,
+  de,
+  a,
+  lien,
+}: {
+  page: number;
+  pages: number;
+  total: number;
+  de: number;
+  a: number;
+  lien: (page: number) => string;
+}) {
+  const bouton = "inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50";
+  const inactif = "inline-flex items-center rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-300";
+  return (
+    <nav aria-label="Pagination" className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+      <span className="text-slate-500">
+        {total === 0 ? "Aucune ligne" : `${de}–${a} sur ${total}`}
+        {pages > 1 && ` · page ${page} / ${pages}`}
+      </span>
+      <span className="flex gap-2">
+        {page > 1 ? (
+          <a href={lien(page - 1)} className={bouton} rel="prev">
+            ◀ Précédent
+          </a>
+        ) : (
+          <span className={inactif} aria-disabled>
+            ◀ Précédent
+          </span>
+        )}
+        {page < pages ? (
+          <a href={lien(page + 1)} className={bouton} rel="next">
+            Suivant ▶
+          </a>
+        ) : (
+          <span className={inactif} aria-disabled>
+            Suivant ▶
+          </span>
+        )}
+      </span>
+    </nav>
+  );
+}

@@ -36,6 +36,22 @@ export type ManifesteModule = {
   dependances?: string[];
   permissions: DeclarationPermission[];
   menu: EntreeMenu[];
+  /** Compteurs de numérotation utilisés par le module (créés à l'installation s'ils n'existent pas). */
+  sequences?: DeclarationSequence[];
+  /**
+   * Noms lisibles des éléments tracés dans le journal d'activité, et lien vers
+   * leur page (":id" remplacé par l'identifiant). Ex. { TiersFiche: { libelle: "Fiche tiers", lien: "/tiers/fiches/:id" } }
+   */
+  entites?: Record<string, { libelle: string; lien?: string }>;
+};
+
+export type DeclarationSequence = {
+  typeDocument: string; // ex. "PRESTATAIRE"
+  libelle: string;
+  prefixe: string;
+  format?: string; // défaut "{PREFIXE}-{AAAA}-{NUM}"
+  longueurNumero?: number; // défaut 4
+  remiseAZeroAnnuelle?: boolean; // défaut true
 };
 
 export type PropsPageModule = {

@@ -3,10 +3,10 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "../db";
 import { NOM_COOKIE_SESSION, verifierSession, type Session } from "./session";
-import { peut, type Permission } from "./permissions";
+import { droitsEffectifs, peut, type Permission } from "./permissions";
 
 /** Session enrichie : rôle, nom et droits relus en base à chaque requête. */
-export type SessionUtilisateur = Session & { droits: ReadonlySet<string> };
+export type SessionUtilisateur = Session & { droits: ReadonlySet<string>; roleLibelle: string };
 
 export async function sessionCourante(): Promise<Session | null> {
   const jar = await cookies();
@@ -24,18 +24,27 @@ export async function exigerSession(): Promise<SessionUtilisateur> {
 
   const u = await db.utilisateur.findUnique({
     where: { id: session.userId },
-    select: { nom: true, role: true, actif: true, doitChangerMotDePasse: true },
+    select: {
+      nom: true,
+      role: true,
+      actif: true,
+      doitChangerMotDePasse: true,
+      roleDef: { select: { libelle: true, actif: true, droits: { select: { permissionCode: true } } } },
+      droitsSpecifiques: { select: { permissionCode: true, accorde: true } },
+    },
   });
   if (!u || !u.actif) redirect("/deconnexion?motif=compte-inactif");
 
-  const droits = await db.droitRole.findMany({ where: { role: u.role }, select: { permissionCode: true } });
+  // Un rôle désactivé ne donne plus aucun droit (les exceptions individuelles restent).
+  const droitsRole = u.roleDef.actif ? u.roleDef.droits.map((d) => d.permissionCode) : [];
 
   return {
     userId: session.userId,
     nom: u.nom,
     role: u.role,
+    roleLibelle: u.roleDef.libelle,
     doitChangerMotDePasse: u.doitChangerMotDePasse,
-    droits: new Set(droits.map((d) => d.permissionCode)),
+    droits: droitsEffectifs(droitsRole, u.droitsSpecifiques),
   };
 }
 

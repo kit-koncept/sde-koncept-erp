@@ -1,18 +1,19 @@
 # Module 1 — Tiers
 
 Dépôt : [kit-koncept/sde-module-tiers](https://github.com/kit-koncept/sde-module-tiers) ·
-monté dans `modules/tiers` · version **1.1.0**
+monté dans `modules/tiers` · version **1.2.0**
 
 ## Rôle
-Base de tous les partenaires de SDE Koncept : **prospects**, **clients** et
-**fournisseurs**, avec leurs contacts, leurs sites et l'historique des échanges.
+Base de tous les partenaires de SDE Koncept : **prospects**, **clients**,
+**fournisseurs** et **prestataires** (sous-traitants, artisans), avec leurs contacts, leurs sites et l'historique des échanges.
 Les modules Ventes et Achats s'appuieront sur ces fiches.
 
 ## Pages
 | Page | Adresse | Droit |
 |---|---|---|
 | Vue d'ensemble | `/tiers` | `tiers.voir` |
-| Prospects / Clients / Fournisseurs | `/tiers/prospects`, `/tiers/clients`, `/tiers/fournisseurs` | `tiers.voir` |
+| Prospects / Clients / Fournisseurs / Prestataires | `/tiers/prospects`, `/tiers/clients`, `/tiers/fournisseurs`, `/tiers/prestataires` | `tiers.voir` |
+| Métiers | `/tiers/metiers` | `tiers.voir` (modifier : `tiers.fournisseurs`) |
 | Nouvelle fiche | `/tiers/nouveau?nature=PROSPECT\|CLIENT\|FOURNISSEUR` | `tiers.gerer` ou `tiers.fournisseurs` |
 | Fiche | `/tiers/fiches/<id>` | `tiers.voir` (modifier : selon la nature) |
 | Modifier | `/tiers/fiches/<id>/modifier` | `tiers.gerer` ou `tiers.fournisseurs` |
@@ -64,3 +65,15 @@ Prisma vers le socle (règle d'indépendance des modules).
 | Commercial | Activité par commercial | Nouveaux prospects, échanges, conversions par personne |
 | Global | Portefeuille | Clients, prospects, fournisseurs actifs et créés sur la période |
 | Global | Activité commerciale | Idem tableau Commercial |
+
+## Prestataires, métiers, téléphones (1.2)
+- **Prestataire** : numéro `PRE-00001`, même fiche que le fournisseur, avec **type de structure**
+  (entreprise individuelle, sous-traitant indépendant, TPE < 10, PME 10–249, grande entreprise ≥ 250) et **effectif**.
+- **Métiers** (tables `tiers_metiers`, `tiers_fiches_metiers`) : 17 métiers de départ (maçonnerie, VRD, charpente,
+  couverture, menuiseries alu / bois, électricité, plomberie, carrelage, revêtement de sol, plâtrerie peinture,
+  staff, façades, serrurerie-métallerie-ferronnerie, climatisation, énergie solaire, éclairage), liste modifiable ;
+  plusieurs métiers par fiche ; filtre dans les listes ; page *Métiers* avec le nombre de fournisseurs / prestataires.
+- **Téléphones** (table `tiers_telephones`) : numéro principal + numéros supplémentaires (fixe, mobile, WhatsApp, fax).
+- **Liens** : email → messagerie, site web → navigateur, WhatsApp → wa.me.
+- **« Enregistrer et créer un autre »** et bouton **« Nouveau … »** sur chaque fiche.
+- Listes : 10 lignes par page.

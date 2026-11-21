@@ -1,6 +1,8 @@
 import { Bouton, Carte, EnTetePage, Message } from "@sdek/noyau/ui";
 import { exigerPermission } from "@sdek/noyau/auth/current-user";
-import { DESCRIPTIONS_ROLES, LIBELLES_ROLES, PERMISSIONS_RESERVEES, ROLES_PARAMETRABLES, ROLES_TOUS_DROITS } from "@sdek/noyau/auth/permissions";
+import Link from "next/link";
+import { PERMISSIONS_RESERVEES } from "@sdek/noyau/auth/permissions";
+import { listerRoles } from "@sdek/noyau/roles";
 import { db } from "@sdek/noyau/db";
 import { texteMessage } from "@sdek/noyau/messages";
 import { ordrePermissions, tousLesModules } from "@/modules/registry";
@@ -10,7 +12,9 @@ export default async function PageDroits({ searchParams }: { searchParams: Promi
   await exigerPermission("utilisateurs.gerer");
   const { ok, erreur } = await searchParams;
 
-  const [permissions, droits] = await Promise.all([db.permission.findMany(), db.droitRole.findMany()]);
+  const [permissions, droits, roles] = await Promise.all([db.permission.findMany(), db.droitRole.findMany(), listerRoles({ actifsSeulement: true })]);
+  const systeme = roles.filter((r) => r.systeme);
+  const parametrables = roles.filter((r) => !r.systeme);
   const accordes = new Set(droits.map((d) => `${d.role}|${d.permissionCode}`));
   const modules = tousLesModules();
   const nomsModules = new Map(modules.map((m) => [m.id, `${m.numero}. ${m.nom}`]));
@@ -30,21 +34,25 @@ export default async function PageDroits({ searchParams }: { searchParams: Promi
 
       <Carte titre="Comment lire ce tableau" className="mb-6">
         <ul className="grid gap-x-6 gap-y-2 text-sm md:grid-cols-2">
-          {ROLES_TOUS_DROITS.map((r) => (
-            <li key={r}>
-              <span className="font-medium text-slate-900">{LIBELLES_ROLES[r]}</span>
-              <span className="text-slate-600"> — {DESCRIPTIONS_ROLES[r]} (pas de colonne : tout est autorisé d&apos;office)</span>
+          {systeme.map((r) => (
+            <li key={r.code}>
+              <span className="font-medium text-slate-900">{r.libelle}</span>
+              <span className="text-slate-600"> — {r.description} (pas de colonne : tout est autorisé d&apos;office)</span>
             </li>
           ))}
-          {ROLES_PARAMETRABLES.map((r) => (
-            <li key={r}>
-              <span className="font-medium text-slate-900">{LIBELLES_ROLES[r]}</span>
-              <span className="text-slate-600"> — {DESCRIPTIONS_ROLES[r]}</span>
+          {parametrables.map((r) => (
+            <li key={r.code}>
+              <span className="font-medium text-slate-900">{r.libelle}</span>
+              {r.description && <span className="text-slate-600"> — {r.description}</span>}
             </li>
           ))}
         </ul>
         <p className="mt-3 text-sm text-slate-500">
           🔒 Les droits marqués d&apos;un cadenas sont réservés à l&apos;administrateur et à la Direction générale : ils ne peuvent pas être donnés à un autre rôle.
+        </p>
+        <p className="mt-1 text-sm text-slate-500">
+          Pour créer un rôle : <Link href="/parametres/roles" className="text-amber-700 hover:underline">Rôles</Link>. Pour donner ou retirer un droit à une seule personne : bouton « Droits » dans{" "}
+          <Link href="/utilisateurs" className="text-amber-700 hover:underline">Utilisateurs</Link>.
         </p>
       </Carte>
 
@@ -56,9 +64,9 @@ export default async function PageDroits({ searchParams }: { searchParams: Promi
                 <thead>
                   <tr className="text-left text-slate-600">
                     <th className="py-2 pr-4 font-medium">Droit</th>
-                    {ROLES_PARAMETRABLES.map((r) => (
-                      <th key={r} className="px-2 py-2 text-center font-medium" title={DESCRIPTIONS_ROLES[r]}>
-                        {LIBELLES_ROLES[r]}
+                    {parametrables.map((r) => (
+                      <th key={r.code} className="px-2 py-2 text-center font-medium" title={r.description ?? ""}>
+                        {r.libelle}
                       </th>
                     ))}
                   </tr>
@@ -75,7 +83,7 @@ export default async function PageDroits({ searchParams }: { searchParams: Promi
                           </div>
                           <div className="font-mono text-xs text-slate-400">{p.code}</div>
                         </td>
-                        {ROLES_PARAMETRABLES.map((r) => (
+                        {parametrables.map(({ code: r, libelle }) => (
                           <td key={r} className="px-2 py-2 text-center">
                             {reserve ? (
                               <span className="text-slate-300" title="Réservé à l'administrateur et à la DG">—</span>
@@ -85,7 +93,7 @@ export default async function PageDroits({ searchParams }: { searchParams: Promi
                                 name="droit"
                                 value={`${r}|${p.code}`}
                                 defaultChecked={accordes.has(`${r}|${p.code}`)}
-                                aria-label={`${LIBELLES_ROLES[r]} — ${p.libelle}`}
+                                aria-label={`${libelle} — ${p.libelle}`}
                               />
                             )}
                           </td>

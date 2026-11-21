@@ -3,7 +3,7 @@ import { exigerPermission } from "@sdek/noyau/auth/current-user";
 import { peut } from "@sdek/noyau/auth/permissions";
 import { db } from "@sdek/noyau/db";
 import { texteMessage } from "@sdek/noyau/messages";
-import { enregistrerSociete } from "./actions";
+import { enregistrerLogo, enregistrerSociete, supprimerLogo } from "./actions";
 
 export default async function PageSociete({ searchParams }: { searchParams: Promise<{ ok?: string; erreur?: string }> }) {
   const session = await exigerPermission("parametres.voir");
@@ -20,6 +20,41 @@ export default async function PageSociete({ searchParams }: { searchParams: Prom
       />
       <Message ok={texteMessage(ok)} erreur={texteMessage(erreur)} />
 
+      <Carte titre="Logo" className="mb-6">
+        <div className="flex flex-wrap items-center gap-6">
+          <div className="flex h-24 w-48 items-center justify-center rounded-md border border-dashed border-slate-300 bg-slate-50">
+            {s?.logoType ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`/api/societe/logo?v=${s.logoModifieLe?.getTime() ?? 0}`} alt="Logo de la société" className="max-h-20 max-w-44 object-contain" />
+            ) : (
+              <span className="text-sm text-slate-400">Aucun logo</span>
+            )}
+          </div>
+          {!lectureSeule && (
+            <div className="space-y-2">
+              <form action={enregistrerLogo} className="flex flex-wrap items-center gap-2">
+                <input
+                  type="file"
+                  name="logo"
+                  accept="image/png,image/jpeg,image/webp"
+                  required
+                  className="text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:text-slate-700 hover:file:bg-slate-200"
+                />
+                <Bouton type="submit">Envoyer le logo</Bouton>
+              </form>
+              <p className="text-xs text-slate-500">PNG, JPEG ou WebP, 1 Mo maximum. Il apparaît dans le menu, sur la page de connexion et sur les documents.</p>
+              {s?.logoType && (
+                <form action={supprimerLogo}>
+                  <button type="submit" className="text-xs text-red-700 hover:underline">
+                    Supprimer le logo
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+        </div>
+      </Carte>
+
       <form action={enregistrerSociete} className="space-y-6">
         <fieldset disabled={lectureSeule} className="space-y-6">
           <Carte titre="Identité">
@@ -28,7 +63,6 @@ export default async function PageSociete({ searchParams }: { searchParams: Prom
               <Champ label="Forme juridique" name="formeJuridique" defaultValue={v(s?.formeJuridique)} placeholder="SARL, SA…" />
               <Champ label="NIF" name="nif" defaultValue={v(s?.nif)} aide="Numéro d'Identification Fiscale" />
               <Champ label="RCCM" name="rccm" defaultValue={v(s?.rccm)} />
-              <Champ label="URL du logo" name="logoUrl" defaultValue={v(s?.logoUrl)} aide="Le téléversement du logo arrivera avec le modèle PDF." />
             </div>
           </Carte>
 

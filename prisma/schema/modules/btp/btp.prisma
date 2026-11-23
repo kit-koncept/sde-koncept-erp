@@ -1,0 +1,213 @@
+// COPIE de modules/btp/prisma/btp.prisma — générée par `npm run modules:sync`.
+// Modifier le fichier d'origine dans le dépôt du module, pas celui-ci.
+
+// =============================================================================
+// MODULE 9 — CHANTIERS BTP
+// Chantiers, tâches (planning / GANTT), situations de travaux (facturation à
+// l'avancement), réunions et comptes rendus, journal de chantier, photos et
+// documents (GED), intervenants (prestataires par métier).
+// Client, commande (Ventes), achats, dépenses et mouvements de stock sont
+// référencés par identifiant.
+// =============================================================================
+
+enum BtpStatut {
+  ETUDE
+  PREPARATION
+  EN_COURS
+  SUSPENDU
+  RECEPTIONNE // réception des travaux prononcée
+  CLOS
+}
+
+model BtpChantier {
+  id                   Int               @id @default(autoincrement())
+  code                 String            @unique
+  nom                  String
+  clientId             Int               @map("client_id")
+  /// Commande (ou devis accepté) du module Ventes servant de marché
+  commandeId           Int?              @map("commande_id")
+  adresse              String?
+  ville                String?
+  latitude             Decimal?          @db.Decimal(9, 6)
+  longitude            Decimal?          @db.Decimal(9, 6)
+  description          String?
+  statut               BtpStatut         @default(PREPARATION)
+  chefChantierId       String?           @map("chef_chantier_id")
+  conducteurId         String?           @map("conducteur_id")
+  /// Montant du marché HT (repris de la commande, modifiable : avenants)
+  montantMarcheHT      Decimal           @default(0) @map("montant_marche_ht") @db.Decimal(14, 0)
+  /// Budget de coûts prévu (déboursé sec)
+  budgetCouts          Decimal           @default(0) @map("budget_couts") @db.Decimal(14, 0)
+  /// Retenue de garantie sur les situations (%)
+  retenueGarantie      Decimal           @default(0) @map("retenue_garantie") @db.Decimal(5, 2)
+  debutPrevu           DateTime?         @map("debut_prevu")
+  finPrevue            DateTime?         @map("fin_prevue")
+  debutReel            DateTime?         @map("debut_reel")
+  finReelle            DateTime?         @map("fin_reelle")
+  /// Dépôt de stock du chantier (module Stock), facultatif
+  depotId              Int?              @map("depot_id")
+  permisConstruire     String?           @map("permis_construire")
+  creeParId            String?           @map("cree_par_id")
+  creeLe               DateTime          @default(now()) @map("cree_le")
+  modifieLe            DateTime          @updatedAt @map("modifie_le")
+  taches               BtpTache[]
+  situations           BtpSituation[]
+  reunions             BtpReunion[]
+  journal              BtpJournal[]
+  fichiers             BtpFichier[]
+  intervenants         BtpIntervenant[]
+
+  @@index([statut])
+  @@index([clientId])
+  @@map("btp_chantiers")
+}
+
+model BtpTache {
+  id            Int         @id @default(autoincrement())
+  chantierId    Int         @map("chantier_id")
+  chantier      BtpChantier @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+  lot           String?
+  libelle       String
+  ordre         Int         @default(0)
+  debutPrevu    DateTime    @map("debut_prevu")
+  finPrevue     DateTime    @map("fin_prevue")
+  debutReel     DateTime?   @map("debut_reel")
+  finReelle     DateTime?   @map("fin_reelle")
+  /// Avancement en %
+  avancement    Int         @default(0)
+  /// Poids de la tâche dans l'avancement global (ex. montant HT du lot)
+  poids         Decimal     @default(1) @db.Decimal(14, 0)
+  /// Jalon (étape clé sans durée : réception, coulage dalle…)
+  jalon         Boolean     @default(false)
+  /// Tâche qui doit être terminée avant (dépendance fin → début)
+  precedenteId  Int?        @map("precedente_id")
+  responsableId String?     @map("responsable_id")
+  /// Prestataire / sous-traitant (fiche Tiers)
+  prestataireId Int?        @map("prestataire_id")
+  notes         String?
+
+  @@index([chantierId, ordre])
+  @@map("btp_taches")
+}
+
+model BtpSituation {
+  id                Int                 @id @default(autoincrement())
+  chantierId        Int                 @map("chantier_id")
+  chantier          BtpChantier         @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+  numero            Int
+  date              DateTime
+  /// Montants HT cumulés à fin de situation et de la situation seule
+  cumulHT           Decimal             @map("cumul_ht") @db.Decimal(14, 0)
+  montantHT         Decimal             @map("montant_ht") @db.Decimal(14, 0)
+  retenueGarantie   Decimal             @default(0) @map("retenue_garantie") @db.Decimal(14, 0)
+  /// Facture créée dans le module Ventes
+  factureId         Int?                @map("facture_id")
+  notes             String?
+  creeParId         String?             @map("cree_par_id")
+  creeLe            DateTime            @default(now()) @map("cree_le")
+  lignes            BtpSituationLigne[]
+
+  @@unique([chantierId, numero])
+  @@map("btp_situations")
+}
+
+model BtpSituationLigne {
+  id              Int          @id @default(autoincrement())
+  situationId     Int          @map("situation_id")
+  situation       BtpSituation @relation(fields: [situationId], references: [id], onDelete: Cascade)
+  /// Ligne de la commande (module Ventes)
+  ligneCommandeId Int          @map("ligne_commande_id")
+  designation     String
+  montantMarcheHT Decimal      @map("montant_marche_ht") @db.Decimal(14, 0)
+  /// Avancement cumulé en % à cette situation
+  pourcentCumule  Decimal      @map("pourcent_cumule") @db.Decimal(5, 2)
+  pourcentPrecedent Decimal    @map("pourcent_precedent") @db.Decimal(5, 2)
+  montantHT       Decimal      @map("montant_ht") @db.Decimal(14, 0)
+
+  @@map("btp_situations_lignes")
+}
+
+model BtpReunion {
+  id             Int         @id @default(autoincrement())
+  chantierId     Int         @map("chantier_id")
+  chantier       BtpChantier @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+  date           DateTime
+  objet          String
+  participants   String?
+  compteRendu    String?     @map("compte_rendu")
+  decisions      String?
+  prochaine      DateTime?
+  redacteurId    String?     @map("redacteur_id")
+  creeLe         DateTime    @default(now()) @map("cree_le")
+
+  @@index([chantierId, date])
+  @@map("btp_reunions")
+}
+
+enum BtpTypeJournal {
+  NOTE
+  AVANCEMENT
+  INCIDENT
+  SECURITE
+  METEO
+  VISITE
+  LIVRAISON
+}
+
+model BtpJournal {
+  id         Int            @id @default(autoincrement())
+  chantierId Int            @map("chantier_id")
+  chantier   BtpChantier    @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+  date       DateTime
+  type       BtpTypeJournal @default(NOTE)
+  texte      String
+  effectif   Int?
+  auteurId   String?        @map("auteur_id")
+  creeLe     DateTime       @default(now()) @map("cree_le")
+
+  @@index([chantierId, date])
+  @@map("btp_journal")
+}
+
+enum BtpCategorieFichier {
+  PHOTO
+  PLAN
+  PERMIS
+  CONTRAT
+  PV
+  RAPPORT
+  AUTRE
+}
+
+model BtpFichier {
+  id         Int                 @id @default(autoincrement())
+  chantierId Int                 @map("chantier_id")
+  chantier   BtpChantier         @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+  categorie  BtpCategorieFichier @default(PHOTO)
+  nom        String
+  type       String
+  taille     Int
+  contenu    Bytes
+  legende    String?
+  date       DateTime            @default(now())
+  parId      String?             @map("par_id")
+
+  @@index([chantierId, categorie])
+  @@map("btp_fichiers")
+}
+
+model BtpIntervenant {
+  id           Int         @id @default(autoincrement())
+  chantierId   Int         @map("chantier_id")
+  chantier     BtpChantier @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+  /// Prestataire / fournisseur (fiche Tiers)
+  tiersId      Int         @map("tiers_id")
+  role         String?
+  /// Montant convenu HT (sous-traitance)
+  montantHT    Decimal?    @map("montant_ht") @db.Decimal(14, 0)
+  debut        DateTime?
+  fin          DateTime?
+
+  @@unique([chantierId, tiersId])
+  @@map("btp_intervenants")
+}

@@ -8,5 +8,6 @@ import module4 from "@sdek/module-achats";
 import module5 from "@sdek/module-frais";
 import module6 from "@sdek/module-tresorerie";
 import module7 from "@sdek/module-marges";
+import module8 from "@sdek/module-btp";
 
-export const MODULES_INSTALLES: ModuleDef[] = [module0, module1, module2, module3, module4, module5, module6, module7];
+export const MODULES_INSTALLES: ModuleDef[] = [module0, module1, module2, module3, module4, module5, module6, module7, module8];

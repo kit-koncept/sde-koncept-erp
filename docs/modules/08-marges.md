@@ -1,6 +1,6 @@
 # Module 8 — Marges & statistiques
 
-Dépôt : [kit-koncept/sde-module-marges](https://github.com/kit-koncept/sde-module-marges) ·
+Dépôt : [kit-koncept/kit-koncept, branche `module/marges`](https://github.com/kit-koncept/kit-koncept/tree/module/marges) ·
 monté dans `modules/marges` · version **1.0.0** · dépend de **Ventes**, **Frais & charges** · aucune table propre (lecture seule)
 
 ## Rôle

@@ -1,6 +1,6 @@
 # Module 5 — Achats
 
-Dépôt : [kit-koncept/sde-module-achats](https://github.com/kit-koncept/sde-module-achats) ·
+Dépôt : [kit-koncept/kit-koncept, branche `module/achats`](https://github.com/kit-koncept/kit-koncept/tree/module/achats) ·
 monté dans `modules/achats` · version **1.0.0** · dépend de **Tiers**, **Produits & tarifs**, **Stock**
 
 ## Rôle

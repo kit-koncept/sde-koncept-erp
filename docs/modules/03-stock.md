@@ -1,6 +1,6 @@
 # Module 3 — Stock
 
-Dépôt : [kit-koncept/sde-module-stock](https://github.com/kit-koncept/sde-module-stock) ·
+Dépôt : [kit-koncept/kit-koncept, branche `module/stock`](https://github.com/kit-koncept/kit-koncept/tree/module/stock) ·
 monté dans `modules/stock` · version **1.0.0** · dépend de **Produits & tarifs**
 
 ## Rôle

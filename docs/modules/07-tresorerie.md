@@ -1,6 +1,6 @@
 # Module 7 — Trésorerie
 
-Dépôt : [kit-koncept/sde-module-tresorerie](https://github.com/kit-koncept/sde-module-tresorerie) ·
+Dépôt : [kit-koncept/kit-koncept, branche `module/tresorerie`](https://github.com/kit-koncept/kit-koncept/tree/module/tresorerie) ·
 monté dans `modules/tresorerie` · version **1.0.0** · dépend de **Ventes**, **Achats**, **Frais & charges**
 
 ## Rôle

@@ -1,6 +1,6 @@
 # Module 4 — Ventes
 
-Dépôt : [kit-koncept/sde-module-ventes](https://github.com/kit-koncept/sde-module-ventes) ·
+Dépôt : [kit-koncept/kit-koncept, branche `module/ventes`](https://github.com/kit-koncept/kit-koncept/tree/module/ventes) ·
 monté dans `modules/ventes` · version **1.0.0** · dépend de **Tiers**, **Produits & tarifs**, **Stock**
 
 ## Rôle

@@ -1,6 +1,6 @@
 # Module 9 — Chantiers BTP
 
-Dépôt : [kit-koncept/sde-module-btp](https://github.com/kit-koncept/sde-module-btp) ·
+Dépôt : [kit-koncept/kit-koncept, branche `module/btp`](https://github.com/kit-koncept/kit-koncept/tree/module/btp) ·
 monté dans `modules/btp` · version **1.0.0** · dépend de **Tiers**, **Ventes**, **Achats**, **Frais & charges**, **Stock**
 
 ## Rôle

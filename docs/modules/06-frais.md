@@ -1,6 +1,6 @@
 # Module 6 — Frais & charges
 
-Dépôt : [kit-koncept/sde-module-frais](https://github.com/kit-koncept/sde-module-frais) ·
+Dépôt : [kit-koncept/kit-koncept, branche `module/frais`](https://github.com/kit-koncept/kit-koncept/tree/module/frais) ·
 monté dans `modules/frais` · version **1.0.0** · dépend de **Tiers**, **Ventes**
 
 ## Rôle

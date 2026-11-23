@@ -1,6 +1,6 @@
 # Module 2 — Produits & tarifs
 
-Dépôt : [kit-koncept/sde-module-produits](https://github.com/kit-koncept/sde-module-produits) ·
+Dépôt : [kit-koncept/kit-koncept, branche `module/produits`](https://github.com/kit-koncept/kit-koncept/tree/module/produits) ·
 monté dans `modules/produits` · version **1.0.0** · dépend de **Tiers**
 
 ## Rôle

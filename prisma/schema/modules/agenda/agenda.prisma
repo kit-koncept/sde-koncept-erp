@@ -1,0 +1,73 @@
+// COPIE de modules/agenda/prisma/agenda.prisma — générée par `npm run modules:sync`.
+// Modifier le fichier d'origine dans le dépôt du module, pas celui-ci.
+
+// =============================================================================
+// MODULE 10 — AGENDA 360° & PLANNING
+// Événements saisis (rendez-vous, réunions, échéances administratives, rappels)
+// sur 4 piliers. Les rappels automatiques (relances clients, factures, dettes,
+// charges, tâches et réunions de chantier) sont lus dans les autres modules.
+// =============================================================================
+
+enum AgendaPilier {
+  COMMERCIAL
+  FINANCIER
+  TECHNIQUE
+  ADMINISTRATIF
+}
+
+enum AgendaType {
+  RENDEZ_VOUS
+  REUNION
+  ECHEANCE // permis, déclaration fiscale, assurance, renouvellement…
+  RAPPEL
+  TACHE
+}
+
+enum AgendaRecurrence {
+  AUCUNE
+  HEBDOMADAIRE
+  MENSUELLE
+  TRIMESTRIELLE
+  ANNUELLE
+}
+
+model AgendaEvenement {
+  id           Int              @id @default(autoincrement())
+  titre        String
+  pilier       AgendaPilier
+  type         AgendaType       @default(RAPPEL)
+  debut        DateTime
+  fin          DateTime?
+  journee      Boolean          @default(false)
+  lieu         String?
+  description  String?
+  /// Utilisateurs concernés (identifiants), vide = tout le monde
+  participants Json             @default("[]")
+  recurrence   AgendaRecurrence @default(AUCUNE)
+  finRecurrence DateTime?       @map("fin_recurrence")
+  /// Rappel X jours avant (apparaît dans « À venir »)
+  rappelJours  Int              @default(0) @map("rappel_jours")
+  /// Fiche tiers et chantier liés (facultatif)
+  tiersId      Int?             @map("tiers_id")
+  chantierId   Int?             @map("chantier_id")
+  creeParId    String?          @map("cree_par_id")
+  creeLe       DateTime         @default(now()) @map("cree_le")
+  faits        AgendaFait[]
+
+  @@index([debut])
+  @@index([pilier])
+  @@map("agenda_evenements")
+}
+
+/// Occurrence d'un événement marquée comme faite (une ligne par occurrence pour les récurrents)
+model AgendaFait {
+  evenementId Int             @map("evenement_id")
+  evenement   AgendaEvenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  /// Date de l'occurrence (AAAA-MM-JJ)
+  occurrence  String
+  faitLe      DateTime        @default(now()) @map("fait_le")
+  parId       String?         @map("par_id")
+
+  @@id([evenementId, occurrence])
+  @@map("agenda_faits")
+}

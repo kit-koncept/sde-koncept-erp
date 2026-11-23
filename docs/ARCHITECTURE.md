@@ -12,13 +12,15 @@ kit-koncept/sde-koncept-erp            ← PLATEFORME HÔTE (ce dépôt)
 │   └── migrations/                    ← migrations de toute la base
 ├── modules/                           ← un SOUS-MODULE GIT par module
 │   ├── tiers/     → kit-koncept/sde-module-tiers
-│   ├── produits/  → kit-koncept/sde-module-produits
-│   └── …
+│   ├── produits/  → kit-koncept/kit-koncept, branche module/produits
+│   ├── …          → kit-koncept/kit-koncept, branche module/<id>
+│   └── agenda/    → kit-koncept/kit-koncept, branche module/agenda
 └── modele-module/                     ← squelette pour créer un nouveau module
 ```
 
-- **Chaque module est un dépôt GitHub indépendant** (`sde-module-<id>`) : ses propres
-  branches, Pull Requests, versions et historique.
+- **Chaque module a son propre historique** : Tiers dans le dépôt `sde-module-tiers`, les modules 2 à 10
+  dans le dépôt `kit-koncept/kit-koncept`, **une branche `module/<id>` par module** (Pull Requests vers
+  cette branche, versions et CHANGELOG propres).
 - **La plateforme épingle une version précise** de chaque module (le commit du
   sous-module). Un travail en cours dans un module ne casse jamais la plateforme.
 - **Brancher un module = l'ajouter dans `modules/`** + `npm run modules:sync`.
@@ -95,7 +97,7 @@ restent indépendants :
 | Action | Où | Commandes |
 |---|---|---|
 | Créer un module | plateforme | `npm run module:nouveau -- <id> <n°> "<Nom>" "<Description>"` puis pousser vers le nouveau dépôt |
-| Installer un module | plateforme | `git submodule add https://github.com/kit-koncept/sde-module-<id> modules/<id>` · `npm install` · `npm run modules:sync` · `npm run db:migrate -- --name module_<id>` · `npm run modules:droits` |
+| Installer un module | plateforme | `git submodule add -b module/<id> https://github.com/kit-koncept/kit-koncept modules/<id>` · `npm install` · `npm run modules:sync` · `npm run db:migrate -- --name module_<id>` · `npm run modules:droits` |
 | Travailler sur un module | dépôt du module (dans `modules/<id>/`) | branche, commits, PR **dans le dépôt du module** |
 | Livrer une nouvelle version | plateforme | `cd modules/<id> && git pull` · `cd ../.. && npm run modules:sync` · migration si besoin · PR sur la plateforme |
 | Retirer un module | plateforme | `git submodule deinit modules/<id>` · `git rm modules/<id>` · `npm run modules:sync` · migration |

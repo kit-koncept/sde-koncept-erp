@@ -9,7 +9,6 @@ import { texteMessage } from "@sdek/noyau/messages";
 import { peut } from "@sdek/noyau/auth/permissions";
 import { dateLongue } from "@sdek/noyau/dates";
 import { calculerPeriode, lirePeriode, parametresPeriode, type TypePeriode } from "@sdek/noyau/periodes";
-import { TABLEAUX_DE_BORD, permissionTableau } from "@sdek/noyau/tableaux-de-bord";
 import { construireMenu } from "@/modules/navigation";
 import { indicateursDuTableau, moduleInstalle } from "@/modules/registry";
 
@@ -46,7 +45,6 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   const periode = lirePeriode(sp);
   const widgets = indicateursDuTableau("accueil").filter((i) => peut(session, i.permission));
-  const tableaux = TABLEAUX_DE_BORD.filter((t) => peut(session, permissionTableau(t.id)));
   const raccourcis = RACCOURCIS.filter((r) => moduleInstalle(r.module) && peut(session, r.permission));
   const prenom = session.nom.split(/\s+/)[0];
   const lien = (type: Exclude<TypePeriode, "personnalisee">) => `/?${new URLSearchParams(parametresPeriode(calculerPeriode(type, new Date())))}`;
@@ -105,19 +103,6 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
         <PlanDuSite session={session} />
       )}
 
-      {tableaux.length > 0 && (
-        <section className="mt-8">
-          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">Tableaux de bord détaillés</h2>
-          <div className="flex flex-wrap gap-2">
-            {tableaux.map((t) => (
-              <Link key={t.id} href={`/tableaux-de-bord/${t.id}?${new URLSearchParams(parametresPeriode(periode))}`} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-foreground/80 shadow-sm transition hover:text-foreground hover:shadow-md">
-                <Icone nom="tableau" className="h-4 w-4 text-lavande" />
-                {t.titre}
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
     </>
   );
 }

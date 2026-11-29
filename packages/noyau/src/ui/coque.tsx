@@ -7,8 +7,8 @@
 //   - sur téléphone : tout le menu dans un tiroir.
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Icone, type NomIcone } from "./icones";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./shadcn/dropdown-menu";
 import { cn } from "./shadcn/utils";
@@ -58,20 +58,8 @@ function Logo({ societe, petit }: { societe: Props["societe"]; petit?: boolean }
   );
 }
 
-/** Liste des modules d'un ou plusieurs espaces, avec leurs pages repliables. */
+/** Modules d'un ou plusieurs espaces : un lien par module (ses pages sont les onglets en haut de page). */
 function ListeModules({ espaces, actif, titres }: { espaces: EspaceNav[]; actif: Actif | null; titres: boolean }) {
-  const [ouverts, setOuverts] = useState<Set<string>>(() => new Set(actif ? [actif.entree.id] : []));
-  useEffect(() => {
-    if (actif) setOuverts((o) => (o.has(actif.entree.id) ? o : new Set(o).add(actif.entree.id)));
-  }, [actif]);
-  const basculer = (id: string) =>
-    setOuverts((o) => {
-      const n = new Set(o);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
-
   return (
     <>
       {espaces.map((espace) => (
@@ -80,16 +68,6 @@ function ListeModules({ espaces, actif, titres }: { espaces: EspaceNav[]; actif:
           <ul className="space-y-1">
             {espace.entrees.map((entree) => {
               const contientActif = actif?.entree.id === entree.id;
-              const ouvert = ouverts.has(entree.id) || (entree as EntreeNav & { force?: boolean }).force;
-              const classe = cn(
-                "group flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-[14px] font-semibold transition",
-                contientActif ? "bg-white text-foreground shadow-[0_2px_10px_-4px_rgba(38,35,58,0.25)]" : "text-foreground/75 hover:bg-white/70 hover:text-foreground",
-              );
-              const icone = (
-                <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition", contientActif ? "bg-primary text-citron" : "bg-white/80 text-foreground/60 group-hover:text-foreground")}>
-                  <Icone nom={entree.icone} className="h-[17px] w-[17px]" />
-                </span>
-              );
               if (entree.aVenir)
                 return (
                   <li key={entree.id}>
@@ -102,40 +80,21 @@ function ListeModules({ espaces, actif, titres }: { espaces: EspaceNav[]; actif:
                     </span>
                   </li>
                 );
-              if ((entree as EntreeNav & { direct?: boolean }).direct ?? entree.liens.length === 1)
-                return (
-                  <li key={entree.id}>
-                    <Link href={entree.liens[0].href} className={classe} aria-current={contientActif ? "page" : undefined}>
-                      {icone}
-                      <span className="flex-1 truncate">{entree.nom}</span>
-                    </Link>
-                  </li>
-                );
               return (
                 <li key={entree.id}>
-                  <button type="button" onClick={() => basculer(entree.id)} aria-expanded={!!ouvert} className={classe}>
-                    {icone}
-                    <span className="flex-1 truncate text-left">{entree.nom}</span>
-                    <Icone nom="chevron" className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", ouvert && "rotate-90")} />
-                  </button>
-                  {ouvert && (
-                    <ul className="mb-1 ml-7 mt-1 space-y-0.5 border-l-2 border-white pl-3">
-                      {entree.liens.map((l) => {
-                        const estActif = actif?.lien.href === l.href;
-                        return (
-                          <li key={l.href}>
-                            <Link
-                              href={l.href}
-                              aria-current={estActif ? "page" : undefined}
-                              className={cn("block rounded-xl px-3 py-1.5 text-[13.5px] font-medium transition", estActif ? "bg-primary text-white" : "text-foreground/65 hover:bg-white/70 hover:text-foreground")}
-                            >
-                              {l.libelle}
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
+                  <Link
+                    href={entree.liens[0].href}
+                    aria-current={contientActif ? "page" : undefined}
+                    className={cn(
+                      "group flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-[14px] font-semibold transition",
+                      contientActif ? "bg-white text-foreground shadow-[0_2px_10px_-4px_rgba(38,35,58,0.25)]" : "text-foreground/75 hover:bg-white/70 hover:text-foreground",
+                    )}
+                  >
+                    <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition", contientActif ? "bg-primary text-citron" : "bg-white/80 text-foreground/60 group-hover:text-foreground")}>
+                      <Icone nom={entree.icone} className="h-[17px] w-[17px]" />
+                    </span>
+                    <span className="flex-1 truncate">{entree.nom}</span>
+                  </Link>
                 </li>
               );
             })}
@@ -146,18 +105,32 @@ function ListeModules({ espaces, actif, titres }: { espaces: EspaceNav[]; actif:
   );
 }
 
-/** Champ de recherche dans le menu : filtre les modules et les pages de tous les espaces. */
-function filtrer(espaces: EspaceNav[], filtre: string): EspaceNav[] {
+/** Résultats de recherche : une ligne par page trouvée (« Factures · Ventes »). */
+function ResultatsRecherche({ espaces, filtre }: { espaces: EspaceNav[]; filtre: string }) {
   const r = filtre.trim().toLowerCase();
-  if (!r) return espaces;
-  return espaces
-    .map((e) => ({
-      ...e,
-      entrees: e.entrees
-        .map((en) => ({ ...en, direct: en.liens.length === 1, force: true, liens: en.nom.toLowerCase().includes(r) ? en.liens : en.liens.filter((l) => l.libelle.toLowerCase().includes(r)) }))
-        .filter((en) => en.liens.length > 0),
-    }))
-    .filter((e) => e.entrees.length > 0);
+  const pages = espaces.flatMap((e) =>
+    e.entrees
+      .filter((en) => !en.aVenir)
+      .flatMap((en) => en.liens.filter((l) => l.libelle.toLowerCase().includes(r) || en.nom.toLowerCase().includes(r)).map((l) => ({ ...l, module: en.nom, icone: en.icone }))),
+  );
+  if (!pages.length) return <p className="px-3 text-sm text-muted-foreground">Aucun résultat.</p>;
+  return (
+    <ul className="space-y-1">
+      {pages.map((p) => (
+        <li key={p.href}>
+          <Link href={p.href} className="flex items-center gap-3 rounded-2xl px-3 py-2 transition hover:bg-white/70">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/80 text-foreground/60">
+              <Icone nom={p.icone} className="h-[17px] w-[17px]" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-[14px] font-semibold text-foreground">{p.libelle}</span>
+              <span className="block truncate text-xs text-muted-foreground">{p.module}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function Recherche({ valeur, changer }: { valeur: string; changer: (v: string) => void }) {
@@ -209,6 +182,39 @@ function MenuUtilisateur({ utilisateur, deconnexion, compact }: Pick<Props, "uti
   );
 }
 
+/** Paramètres de période conservés d'un onglet à l'autre (mois, trimestre, dates libres…). */
+const PARAMETRES_PERIODE = ["periode", "ref", "du", "au"];
+
+function OngletsModule({ onglets, actif, suite = "" }: { onglets: LienNav[]; actif: string; suite?: string }) {
+  return (
+    <nav aria-label="Pages du module" className="-mb-px flex gap-1.5 overflow-x-auto px-3 pb-3 pt-1 [scrollbar-width:none] lg:px-0 print:hidden">
+      {onglets.map((l) => {
+        const estActif = actif === l.href;
+        return (
+          <Link
+            key={l.href}
+            href={`${l.href}${suite}`}
+            aria-current={estActif ? "page" : undefined}
+            className={cn("shrink-0 rounded-full px-4 py-2 text-[13.5px] font-semibold transition", estActif ? "bg-primary text-white shadow-[0_8px_18px_-10px_rgba(38,35,58,0.9)]" : "bg-white/70 text-foreground/70 hover:bg-white hover:text-foreground")}
+          >
+            {l.libelle}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function OngletsAvecPeriode(props: { onglets: LienNav[]; actif: string }) {
+  const sp = useSearchParams();
+  const garder = new URLSearchParams();
+  for (const k of PARAMETRES_PERIODE) {
+    const v = sp.get(k);
+    if (v) garder.set(k, v);
+  }
+  return <OngletsModule {...props} suite={garder.size ? `?${garder}` : ""} />;
+}
+
 const ICONES_ESPACES: Record<string, NomIcone> = { pilotage: "tableau", commercial: "tiers", logistique: "stock", finance: "tresorerie", chantiers: "chantier", administration: "administration" };
 
 export function Coque({ espaces, societe, utilisateur, deconnexion, agenda, children }: Props) {
@@ -229,7 +235,6 @@ export function Coque({ espaces, societe, utilisateur, deconnexion, agenda, chil
   }, [tiroir]);
 
   const espacePanneau = espaces.find((e) => e.id === espaceChoisi) ?? espaces[0];
-  const resultats = filtre ? filtrer(espaces, filtre) : null;
   const onglets = actif && actif.entree.liens.length > 1 ? actif.entree.liens : null;
 
   return (
@@ -269,15 +274,11 @@ export function Coque({ espaces, societe, utilisateur, deconnexion, agenda, chil
         <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-64 shrink-0 flex-col overflow-hidden rounded-[30px] border border-white/70 bg-white/40 p-4 backdrop-blur lg:flex print:hidden">
           <div className="mb-4 px-1">
             <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{societe.nom}</div>
-            <div className="mt-0.5 text-xl font-bold tracking-tight text-foreground">{resultats ? "Recherche" : espacePanneau?.nom}</div>
+            <div className="mt-0.5 text-xl font-bold tracking-tight text-foreground">{filtre.trim() ? "Recherche" : espacePanneau?.nom}</div>
           </div>
           <Recherche valeur={filtre} changer={setFiltre} />
           <nav aria-label="Menu de l'espace" className="-mx-1 flex-1 overflow-y-auto px-1 pb-2">
-            {resultats ? (
-              resultats.length ? <ListeModules key={`r-${filtre}`} espaces={resultats} actif={actif} titres /> : <p className="px-3 text-sm text-muted-foreground">Aucun résultat.</p>
-            ) : (
-              espacePanneau && <ListeModules key={espacePanneau.id} espaces={[espacePanneau]} actif={actif} titres={false} />
-            )}
+            {filtre.trim() ? <ResultatsRecherche espaces={espaces} filtre={filtre} /> : espacePanneau && <ListeModules espaces={[espacePanneau]} actif={actif} titres={false} />}
           </nav>
         </aside>
 
@@ -297,7 +298,7 @@ export function Coque({ espaces, societe, utilisateur, deconnexion, agenda, chil
             </div>
             <Recherche valeur={filtre} changer={setFiltre} />
             <nav aria-label="Menu principal" className="-mx-1 flex-1 overflow-y-auto px-1">
-              <ListeModules key={`t-${filtre}`} espaces={resultats ?? espaces} actif={actif} titres />
+              {filtre.trim() ? <ResultatsRecherche espaces={espaces} filtre={filtre} /> : <ListeModules espaces={espaces} actif={actif} titres />}
             </nav>
           </aside>
         </div>
@@ -331,22 +332,10 @@ export function Coque({ espaces, societe, utilisateur, deconnexion, agenda, chil
             </div>
           </header>
 
-          {onglets && (
-            <nav aria-label="Pages du module" className="-mb-px flex gap-1.5 overflow-x-auto px-3 pb-3 pt-1 [scrollbar-width:none] lg:px-0 print:hidden">
-              {onglets.map((l) => {
-                const estActif = actif?.lien.href === l.href;
-                return (
-                  <Link
-                    key={l.href}
-                    href={l.href}
-                    aria-current={estActif ? "page" : undefined}
-                    className={cn("shrink-0 rounded-full px-4 py-2 text-[13.5px] font-semibold transition", estActif ? "bg-primary text-white shadow-[0_8px_18px_-10px_rgba(38,35,58,0.9)]" : "bg-white/70 text-foreground/70 hover:bg-white hover:text-foreground")}
-                  >
-                    {l.libelle}
-                  </Link>
-                );
-              })}
-            </nav>
+          {onglets && actif && (
+            <Suspense fallback={<OngletsModule onglets={onglets} actif={actif.lien.href} />}>
+              <OngletsAvecPeriode onglets={onglets} actif={actif.lien.href} />
+            </Suspense>
           )}
 
           <main className="min-h-[calc(100vh-6rem)] flex-1 rounded-t-[30px] border border-white/80 bg-cadre/90 px-4 py-6 shadow-[0_10px_40px_-20px_rgba(38,35,58,0.25)] sm:px-6 lg:mb-0 lg:rounded-[30px] lg:px-8 lg:py-8 print:rounded-none print:border-0 print:bg-white print:p-0 print:shadow-none">

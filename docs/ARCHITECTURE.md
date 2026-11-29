@@ -74,8 +74,9 @@ que ce qui le concerne. La période (semaine, mois, trimestre, année) est chois
 ### Menu
 Le menu est construit par la plateforme (`src/modules/navigation.ts`) : chaque module est rangé dans un
 **espace** (Pilotage, Commercial, Achats & logistique, Finance, Chantiers, Administration) et reçoit une icône,
-définis dans `src/modules/catalogue.ts`. Ses pages (`menu` du manifeste) deviennent des sous-sections
-repliables et des onglets en haut de page.
+définis dans `src/modules/catalogue.ts`. **Un seul endroit par niveau** : le rail montre les espaces, le panneau
+les modules de l'espace, et les pages du module (`menu` du manifeste) sont les **onglets en haut de page**, qui
+conservent la période choisie. Un module ne doit donc pas dessiner ses propres onglets vers ses pages de menu.
 | `@sdek/noyau/tableaux-de-bord` | Liste des 6 tableaux de bord |
 | `@sdek/noyau/ui/periode` | `SelecteurPeriode`, `Chiffre`, `Barres` |
 

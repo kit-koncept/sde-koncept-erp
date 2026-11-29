@@ -115,7 +115,7 @@ export function Tableau({ entetes, children }: { entetes: string[]; children: Re
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border/70 bg-white [&>tr]:transition-colors [&>tr:hover]:bg-accent/40">{children}</tbody>
+        <tbody className="divide-y divide-border/70 bg-white [&>tr]:transition-colors [&>tr:hover]:bg-accent/40 [&_td]:whitespace-nowrap">{children}</tbody>
       </table>
     </div>
   );

@@ -1,10 +1,8 @@
 "use client";
-// Coque de l'application (style « bento ») :
-//   - rail d'icônes à gauche : un bouton par espace (Pilotage, Commercial, Finance…) ;
-//   - panneau de l'espace choisi : ses modules et leurs pages (sous-sections repliables) ;
-//   - barre du haut : fil d'Ariane, agenda, menu de l'utilisateur ;
-//   - onglets en pastilles des pages du module ouvert, puis le contenu dans un cadre arrondi ;
-//   - sur téléphone : tout le menu dans un tiroir.
+// Coque de l'application (style « bento »). Navigation à deux niveaux, chacun à un seul endroit :
+//   - menu de gauche : les modules, rangés sous le titre de leur espace (Pilotage, Commercial…) ;
+//   - onglets en haut de page : les pages du module ouvert (la période choisie est conservée).
+// Sur téléphone, le même menu s'ouvre dans un tiroir.
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -38,6 +36,10 @@ function lienActif(espaces: EspaceNav[], chemin: string): Actif | null {
         const correspond = chemin === lien.href || (lien.href !== "/" && chemin.startsWith(`${lien.href}/`));
         if (correspond && (!meilleur || lien.href.length > meilleur.lien.href.length)) meilleur = { espace, entree, lien };
       }
+  // Page hors menu (ex. formulaire de saisie) trouvée par la racine du module : on garde le module
+  // mais aucun onglet n'est mis en avant, pour ne pas faire croire qu'on est sur la page d'accueil du module.
+  if (meilleur && chemin !== meilleur.lien.href && meilleur.entree.liens[0].href === meilleur.lien.href && meilleur.lien.href.split("/").length === 2)
+    return { ...meilleur, lien: { libelle: "", href: "" } };
   return meilleur;
 }
 
@@ -63,9 +65,9 @@ function ListeModules({ espaces, actif, titres }: { espaces: EspaceNav[]; actif:
   return (
     <>
       {espaces.map((espace) => (
-        <div key={espace.id} className="mb-4">
+        <div key={espace.id} className="mb-3">
           {titres && <div className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{espace.nom}</div>}
-          <ul className="space-y-1">
+          <ul className="space-y-0.5">
             {espace.entrees.map((entree) => {
               const contientActif = actif?.entree.id === entree.id;
               if (entree.aVenir)
@@ -86,7 +88,7 @@ function ListeModules({ espaces, actif, titres }: { espaces: EspaceNav[]; actif:
                     href={entree.liens[0].href}
                     aria-current={contientActif ? "page" : undefined}
                     className={cn(
-                      "group flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-[14px] font-semibold transition",
+                      "group flex w-full items-center gap-3 rounded-2xl px-2.5 py-1.5 text-[14px] font-semibold transition",
                       contientActif ? "bg-white text-foreground shadow-[0_2px_10px_-4px_rgba(38,35,58,0.25)]" : "text-foreground/75 hover:bg-white/70 hover:text-foreground",
                     )}
                   >
@@ -187,7 +189,7 @@ const PARAMETRES_PERIODE = ["periode", "ref", "du", "au"];
 
 function OngletsModule({ onglets, actif, suite = "" }: { onglets: LienNav[]; actif: string; suite?: string }) {
   return (
-    <nav aria-label="Pages du module" className="-mb-px flex gap-1.5 overflow-x-auto px-3 pb-3 pt-1 [scrollbar-width:none] lg:px-0 print:hidden">
+    <nav aria-label="Pages du module" className="-mb-px flex gap-1.5 overflow-x-auto px-3 pb-3 pt-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:px-0 print:hidden">
       {onglets.map((l) => {
         const estActif = actif === l.href;
         return (
@@ -215,91 +217,61 @@ function OngletsAvecPeriode(props: { onglets: LienNav[]; actif: string }) {
   return <OngletsModule {...props} suite={garder.size ? `?${garder}` : ""} />;
 }
 
-const ICONES_ESPACES: Record<string, NomIcone> = { pilotage: "tableau", commercial: "tiers", logistique: "stock", finance: "tresorerie", chantiers: "chantier", administration: "administration" };
+function Barre({ espaces, societe, actif, filtre, setFiltre, fermer }: { espaces: EspaceNav[]; societe: Props["societe"]; actif: Actif | null; filtre: string; setFiltre: (v: string) => void; fermer?: () => void }) {
+  return (
+    <>
+      <div className="mb-4 flex items-center gap-3 px-1">
+        <Link href="/" className="flex min-w-0 flex-1 items-center gap-3">
+          <Logo societe={societe} />
+          <span className="min-w-0">
+            <span className="block truncate text-[15px] font-bold text-foreground">{societe.nom}</span>
+            <span className="block text-xs text-muted-foreground">Gestion intégrée</span>
+          </span>
+        </Link>
+        {fermer && (
+          <button type="button" onClick={fermer} className="rounded-xl bg-white p-2 text-foreground/70 shadow-sm" aria-label="Fermer le menu">
+            <Icone nom="fermer" className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+      <Recherche valeur={filtre} changer={setFiltre} />
+      <nav aria-label="Menu principal" className="-mx-1 flex-1 overflow-y-auto px-1 pb-2">
+        {filtre.trim() ? <ResultatsRecherche espaces={espaces} filtre={filtre} /> : <ListeModules espaces={espaces} actif={actif} titres />}
+      </nav>
+    </>
+  );
+}
 
 export function Coque({ espaces, societe, utilisateur, deconnexion, agenda, children }: Props) {
   const chemin = usePathname();
   const actif = useMemo(() => lienActif(espaces, chemin), [espaces, chemin]);
-  const [espaceChoisi, setEspaceChoisi] = useState<string>(actif?.espace.id ?? espaces[0]?.id ?? "");
   const [tiroir, setTiroir] = useState(false);
   const [filtre, setFiltre] = useState("");
 
-  // À chaque changement de page : le panneau suit l'espace de la page, le tiroir se ferme.
+  // À chaque changement de page : le tiroir se ferme et la recherche se vide.
   useEffect(() => {
-    if (actif) setEspaceChoisi(actif.espace.id);
     setTiroir(false);
     setFiltre("");
-  }, [chemin, actif]);
+  }, [chemin]);
   useEffect(() => {
     document.body.style.overflow = tiroir ? "hidden" : "";
   }, [tiroir]);
 
-  const espacePanneau = espaces.find((e) => e.id === espaceChoisi) ?? espaces[0];
   const onglets = actif && actif.entree.liens.length > 1 ? actif.entree.liens : null;
 
   return (
-    <div className="min-h-screen p-0 lg:p-4 print:p-0">
+    <div className="min-h-screen lg:p-4 print:p-0">
       <div className="flex gap-4">
-        {/* Rail d'icônes (ordinateur) */}
-        <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-[76px] shrink-0 flex-col items-center rounded-[30px] border border-white/80 bg-white/60 py-4 shadow-[0_8px_30px_-12px_rgba(38,35,58,0.18)] backdrop-blur lg:flex print:hidden">
-          <Link href="/" title={societe.nom}>
-            <Logo societe={societe} petit />
-          </Link>
-          <nav aria-label="Espaces" className="mt-8 flex flex-1 flex-col items-center gap-3">
-            {espaces.map((e) => {
-              const choisi = e.id === espacePanneau?.id;
-              return (
-                <button
-                  key={e.id}
-                  type="button"
-                  title={e.nom}
-                  aria-label={e.nom}
-                  aria-pressed={choisi}
-                  onClick={() => {
-                    setEspaceChoisi(e.id);
-                    setFiltre("");
-                  }}
-                  className={cn("relative flex h-12 w-12 items-center justify-center rounded-2xl transition", choisi ? "bg-primary text-citron shadow-[0_8px_20px_-8px_rgba(38,35,58,0.7)]" : "bg-white text-foreground/60 hover:text-foreground hover:shadow-sm")}
-                >
-                  <Icone nom={e.icone ?? ICONES_ESPACES[e.id] ?? "produits"} className="h-5 w-5" />
-                  {actif?.espace.id === e.id && !choisi && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-citron" />}
-                </button>
-              );
-            })}
-          </nav>
-          <MenuUtilisateur utilisateur={utilisateur} deconnexion={deconnexion} compact />
-        </aside>
-
-        {/* Panneau de l'espace (ordinateur) */}
-        <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-64 shrink-0 flex-col overflow-hidden rounded-[30px] border border-white/70 bg-white/40 p-4 backdrop-blur lg:flex print:hidden">
-          <div className="mb-4 px-1">
-            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{societe.nom}</div>
-            <div className="mt-0.5 text-xl font-bold tracking-tight text-foreground">{filtre.trim() ? "Recherche" : espacePanneau?.nom}</div>
-          </div>
-          <Recherche valeur={filtre} changer={setFiltre} />
-          <nav aria-label="Menu de l'espace" className="-mx-1 flex-1 overflow-y-auto px-1 pb-2">
-            {filtre.trim() ? <ResultatsRecherche espaces={espaces} filtre={filtre} /> : espacePanneau && <ListeModules espaces={[espacePanneau]} actif={actif} titres={false} />}
-          </nav>
+        {/* Menu (ordinateur) */}
+        <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-[248px] shrink-0 flex-col rounded-[30px] border border-white/80 bg-white/60 p-4 shadow-[0_8px_30px_-12px_rgba(38,35,58,0.18)] backdrop-blur lg:flex print:hidden">
+          <Barre espaces={espaces} societe={societe} actif={actif} filtre={filtre} setFiltre={setFiltre} />
         </aside>
 
         {/* Tiroir (téléphone et tablette) */}
         <div className={cn("fixed inset-0 z-50 lg:hidden print:hidden", !tiroir && "pointer-events-none")} aria-hidden={!tiroir}>
           <div className={cn("absolute inset-0 bg-primary/40 backdrop-blur-sm transition-opacity", tiroir ? "opacity-100" : "opacity-0")} onClick={() => setTiroir(false)} />
-          <aside className={cn("absolute inset-y-2 left-2 flex w-[310px] max-w-[88vw] flex-col rounded-[28px] bg-cadre p-4 shadow-2xl transition-transform", tiroir ? "translate-x-0" : "-translate-x-[110%]")}>
-            <div className="mb-4 flex items-center gap-3">
-              <Logo societe={societe} />
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-bold text-foreground">{societe.nom}</div>
-                <div className="text-xs text-muted-foreground">Gestion intégrée</div>
-              </div>
-              <button type="button" onClick={() => setTiroir(false)} className="rounded-xl bg-white p-2 text-foreground/70 shadow-sm" aria-label="Fermer le menu">
-                <Icone nom="fermer" className="h-4 w-4" />
-              </button>
-            </div>
-            <Recherche valeur={filtre} changer={setFiltre} />
-            <nav aria-label="Menu principal" className="-mx-1 flex-1 overflow-y-auto px-1">
-              {filtre.trim() ? <ResultatsRecherche espaces={espaces} filtre={filtre} /> : <ListeModules espaces={espaces} actif={actif} titres />}
-            </nav>
+          <aside className={cn("absolute inset-y-2 left-2 flex w-[300px] max-w-[88vw] flex-col rounded-[28px] bg-cadre p-4 shadow-2xl transition-transform", tiroir ? "translate-x-0" : "-translate-x-[110%]")}>
+            <Barre espaces={espaces} societe={societe} actif={actif} filtre={filtre} setFiltre={setFiltre} fermer={() => setTiroir(false)} />
           </aside>
         </div>
 
@@ -308,17 +280,19 @@ export function Coque({ espaces, societe, utilisateur, deconnexion, agenda, chil
             <button type="button" onClick={() => setTiroir(true)} className="rounded-2xl bg-white p-2.5 text-foreground shadow-sm lg:hidden" aria-label="Ouvrir le menu">
               <Icone nom="menu" className="h-5 w-5" />
             </button>
-            <nav aria-label="Fil d'Ariane" className="flex min-w-0 flex-1 items-center gap-1.5 text-sm">
-              {actif ? (
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+              {actif && (
                 <>
-                  <span className="hidden font-medium text-muted-foreground md:inline">{actif.espace.nom}</span>
-                  <Icone nom="chevron" className="hidden h-3.5 w-3.5 text-muted-foreground/60 md:inline" />
-                  <span className="truncate font-semibold text-foreground">{actif.entree.nom}</span>
+                  <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-citron sm:flex">
+                    <Icone nom={actif.entree.icone} className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="min-w-0 leading-tight">
+                    <span className="block truncate text-[15px] font-bold text-foreground">{actif.entree.nom}</span>
+                    <span className="hidden text-xs text-muted-foreground sm:block">{actif.espace.nom}</span>
+                  </span>
                 </>
-              ) : (
-                <span className="font-semibold text-foreground">{societe.nom}</span>
               )}
-            </nav>
+            </div>
             {agenda && (
               <Link href={agenda} title="Agenda" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-foreground/70 shadow-sm transition hover:text-foreground">
                 <Icone nom="agenda" className="h-[18px] w-[18px]" />
@@ -338,7 +312,7 @@ export function Coque({ espaces, societe, utilisateur, deconnexion, agenda, chil
             </Suspense>
           )}
 
-          <main className="min-h-[calc(100vh-6rem)] flex-1 rounded-t-[30px] border border-white/80 bg-cadre/90 px-4 py-6 shadow-[0_10px_40px_-20px_rgba(38,35,58,0.25)] sm:px-6 lg:mb-0 lg:rounded-[30px] lg:px-8 lg:py-8 print:rounded-none print:border-0 print:bg-white print:p-0 print:shadow-none">
+          <main className="min-h-[calc(100vh-6rem)] flex-1 rounded-t-[30px] border border-white/80 bg-cadre/90 px-4 py-6 shadow-[0_10px_40px_-20px_rgba(38,35,58,0.25)] sm:px-6 lg:rounded-[30px] lg:px-8 lg:py-8 print:rounded-none print:border-0 print:bg-white print:p-0 print:shadow-none">
             {children}
           </main>
         </div>

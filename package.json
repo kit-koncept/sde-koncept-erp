@@ -24,6 +24,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@fontsource-variable/urbanist": "^5.2.6",
     "@prisma/client": "^6.10.0",
     "@sdek/noyau": "*",
     "bcryptjs": "^3.0.2",

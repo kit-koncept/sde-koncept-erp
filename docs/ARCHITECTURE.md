@@ -60,6 +60,22 @@ Un module n'importe **que** depuis `@sdek/noyau/*` :
 | `@sdek/noyau/ui/document` | Mise en page imprimable : `EnTeteDocument`, `TableauLignes`, `BlocTotaux`, `PiedDocument`, `montantEnLettres` |
 | `@sdek/noyau/ui/bouton-imprimer` | Bouton « Imprimer / PDF » |
 | `@sdek/noyau/periodes` | Périodes jour → année, `lirePeriode`, `dansPeriode`, `decalerPeriode` |
+| `@sdek/noyau/ui/bento` | Tableaux de bord « bento » : `CarteBento`, `TuileKpi` (chiffre clé, variation, mini-courbe), `ListeBarres`, `Variation` |
+| `@sdek/noyau/ui/graphiques` | Graphiques Recharts (client) : `GraphiqueAires`, `GraphiqueBarres`, `Anneau`, `MiniCourbe`, `Legende` |
+| `@sdek/noyau/ui/shadcn/*` | Composants shadcn/ui : `button`, `card`, `badge`, `progress`, `dropdown-menu`, `utils` (`cn`) |
+| `@sdek/noyau/ui/icones` | Icônes de l'interface (`Icone`, `NomIcone`) |
+
+### Tableau de bord d'accueil (grille bento)
+Un module ajoute un widget à la page d'accueil en déclarant un indicateur avec `tableau: "accueil"`,
+`colonnes` (largeur sur 12 : 3 = tuile de chiffre clé, 4, 8…) et `nu: true` quand le composant dessine
+lui-même sa carte (`TuileKpi`, `CarteBento`). Chaque widget est filtré par sa `permission` : chacun ne voit
+que ce qui le concerne. La période (semaine, mois, trimestre, année) est choisie en haut de l'accueil.
+
+### Menu
+Le menu est construit par la plateforme (`src/modules/navigation.ts`) : chaque module est rangé dans un
+**espace** (Pilotage, Commercial, Achats & logistique, Finance, Chantiers, Administration) et reçoit une icône,
+définis dans `src/modules/catalogue.ts`. Ses pages (`menu` du manifeste) deviennent des sous-sections
+repliables et des onglets en haut de page.
 | `@sdek/noyau/tableaux-de-bord` | Liste des 6 tableaux de bord |
 | `@sdek/noyau/ui/periode` | `SelecteurPeriode`, `Chiffre`, `Barres` |
 

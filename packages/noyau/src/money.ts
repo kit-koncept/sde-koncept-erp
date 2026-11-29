@@ -18,3 +18,20 @@ export function formatFCFA(montant: number, avecDevise = true): string {
 export function appliquerTaux(base: number, tauxPourcent: number): number {
   return arrondiFCFA((base * tauxPourcent) / 100);
 }
+
+/** Montant compact pour les graphiques : 1 250 000 → "1,3 M", 45 000 → "45 k". */
+export function formatCompact(montant: number): string {
+  const a = Math.abs(montant);
+  const signe = montant < 0 ? "-" : "";
+  const f = (v: number, u: string) => `${signe}${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: v < 10 ? 1 : 0 }).format(v)} ${u}`;
+  if (a >= 1_000_000_000) return f(a / 1_000_000_000, "Md");
+  if (a >= 1_000_000) return f(a / 1_000_000, "M");
+  if (a >= 1_000) return f(a / 1_000, "k");
+  return `${signe}${a}`;
+}
+
+/** Variation en % entre deux valeurs (null si la référence est nulle). */
+export function variation(valeur: number, reference: number): number | null {
+  if (!reference) return null;
+  return Math.round(((valeur - reference) / Math.abs(reference)) * 1000) / 10;
+}

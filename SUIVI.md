@@ -19,17 +19,17 @@ Légende des statuts :
 
 | # | Module | Dépôt | Statut | Version | PR | Livré le | Validé le | Validé par |
 |---|--------|-------|--------|---------|----|----------|-----------|------------|
-| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.4 validé | 1.4.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) · [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 (1.4) | Davy |
+| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.5 fusionné (à valider à l'usage) | 1.5.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) · [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 (1.4) | Davy |
 | 1 | Tiers : prospects, clients, fournisseurs, prestataires, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ✅ 1.3 validé | 1.3.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · [#2](https://github.com/kit-koncept/sde-module-tiers/pull/2) · [#3](https://github.com/kit-koncept/sde-module-tiers/pull/3) · [#4](https://github.com/kit-koncept/sde-module-tiers/pull/4) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) | 23/11/2026 | 29/11/2026 (1.3) | Davy |
 | 2 | Produits & tarifs (achat / vente, nomenclatures) | [`module/produits`](https://github.com/kit-koncept/kit-koncept/tree/module/produits) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
 | 3 | Stock (mouvements, valeur, rotation) | [`module/stock`](https://github.com/kit-koncept/kit-koncept/tree/module/stock) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
-| 4 | Ventes : devis → commande → acompte → BL → facture | [`module/ventes`](https://github.com/kit-koncept/kit-koncept/tree/module/ventes) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 4 | Ventes : devis → commande → acompte → BL → facture | [`module/ventes`](https://github.com/kit-koncept/kit-koncept/tree/module/ventes) | ✅ 1.1 fusionné | 1.1.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
 | 5 | Achats fournisseurs | [`module/achats`](https://github.com/kit-koncept/kit-koncept/tree/module/achats) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
-| 6 | Frais & charges (structure, salaires, commissions, déplacements, communication, R&D, impôts) | [`module/frais`](https://github.com/kit-koncept/kit-koncept/tree/module/frais) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
-| 7 | Trésorerie | [`module/tresorerie`](https://github.com/kit-koncept/kit-koncept/tree/module/tresorerie) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
-| 8 | Marges (brute, nette, résiduelle) & statistiques | [`module/marges`](https://github.com/kit-koncept/kit-koncept/tree/module/marges) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
-| 9 | Chantiers BTP (situations de travaux, réunions, photos, GED) | [`module/btp`](https://github.com/kit-koncept/kit-koncept/tree/module/btp) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
-| 10 | Agenda 360° & planning GANTT | [`module/agenda`](https://github.com/kit-koncept/kit-koncept/tree/module/agenda) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 6 | Frais & charges (structure, salaires, commissions, déplacements, communication, R&D, impôts) | [`module/frais`](https://github.com/kit-koncept/kit-koncept/tree/module/frais) | ✅ 1.1 fusionné | 1.1.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 7 | Trésorerie | [`module/tresorerie`](https://github.com/kit-koncept/kit-koncept/tree/module/tresorerie) | ✅ 1.1 fusionné | 1.1.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 8 | Marges (brute, nette, résiduelle) & statistiques | [`module/marges`](https://github.com/kit-koncept/kit-koncept/tree/module/marges) | ✅ 1.1 fusionné | 1.1.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 9 | Chantiers BTP (situations de travaux, réunions, photos, GED) | [`module/btp`](https://github.com/kit-koncept/kit-koncept/tree/module/btp) | ✅ 1.1 fusionné | 1.1.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 10 | Agenda 360° & planning GANTT | [`module/agenda`](https://github.com/kit-koncept/kit-koncept/tree/module/agenda) | ✅ 1.1 fusionné | 1.1.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
 
 ---
 
@@ -96,6 +96,28 @@ Remarques de la direction (12/11/2026), à respecter dans les modules concernés
 ---
 
 ## Journal des livraisons
+
+### Socle 1.5 — nouvelle interface « bento » et vrai tableau de bord · livré et fusionné le 29/11/2026 ([PR #8](https://github.com/kit-koncept/sde-koncept-erp/pull/8)) · à valider à l'usage
+Modules mis à jour en 1.1.0 : Ventes, Trésorerie, Marges, Frais, Chantiers BTP, Agenda (widgets de l'accueil).
+
+| Demande | Réponse |
+|---|---|
+| Application trop plate, pas de vrai menu catégorisé | Rail d'icônes par **espace** (Pilotage, Commercial, Achats & logistique, Finance, Chantiers, Administration) + panneau de l'espace avec les modules et leurs pages repliables ; recherche de page ; onglets en pastilles en haut de chaque module ; fil d'Ariane ; menu utilisateur |
+| Responsive | Tiroir sur téléphone et tablette, tableaux défilants, sélecteur de période qui passe à la ligne |
+| Style bento, inspirations fournies, shadcn/ui | Fond sauge / crème, cadre arrondi, cartes blanches très arrondies, encre sombre + lavande + vert citron, police Urbanist ; composants shadcn/ui (Card, Button, Badge, Progress, DropdownMenu) dans le noyau ; graphiques Recharts |
+| Un vrai dashboard | Page d'accueil en grille bento : chiffre d'affaires (mini-courbe), encaissements, trésorerie disponible, marge brute, courbe CA / encaissements sur 8 périodes, à faire aujourd'hui, meilleurs clients, ventes par produit, chantiers en cours, derniers documents, charges par famille ; période semaine / mois / trimestre / année ; raccourcis de création ; chaque widget respecte les droits |
+
+Fichiers Windows d'installation et de mise à jour ajoutés au dépôt (`windows/`).
+
+**Vérifications effectuées avant livraison**
+- 166 tests automatiques : ✅ · typecheck, lint, compilation : ✅
+- Navigateur, ordinateur (1536 px) et téléphone (iPhone 13) : accueil et widgets, changement de période, espaces du rail, recherche « factur », onglets de module, tableaux de bord, calendrier, listes, tiroir mobile : ✅
+
+**Checklist de validation**
+- [ ] Ouvrir l'accueil, changer de période (Semaine / Mois / Trimestre / Année).
+- [ ] Naviguer avec le rail d'icônes et le panneau ; rechercher une page.
+- [ ] Ouvrir l'application sur un téléphone (menu ☰).
+- [ ] Se connecter avec un rôle restreint (ex. Commercial) : seuls ses widgets apparaissent.
 
 ### Socle 1.4 + modules 2 à 10 (1.0.0) + Tiers 1.3 · livré le 23/11/2026 · ✅ fusionné le 29/11/2026
 

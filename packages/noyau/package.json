@@ -1,6 +1,6 @@
 {
   "name": "@sdek/noyau",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Noyau commun de la plateforme SDE Koncept : base de données, sécurité, droits, taxes, numérotation, journal, interface.",
   "exports": {
@@ -29,16 +29,35 @@
     "./ui/bouton-imprimer": "./src/ui/bouton-imprimer.tsx",
     "./ui/document": "./src/ui/document.tsx",
     "./ui/editeur-lignes": "./src/ui/editeur-lignes.tsx",
-    "./ui/menu-lateral": "./src/ui/menu-lateral.tsx",
-    "./ui/periode": "./src/ui/periode.tsx"
+    "./ui/coque": "./src/ui/coque.tsx",
+    "./ui/icones": "./src/ui/icones.tsx",
+    "./ui/periode": "./src/ui/periode.tsx",
+    "./ui/bento": "./src/ui/bento.tsx",
+    "./ui/graphiques": "./src/ui/graphiques.tsx",
+    "./ui/shadcn/badge": "./src/ui/shadcn/badge.tsx",
+    "./ui/shadcn/button": "./src/ui/shadcn/button.tsx",
+    "./ui/shadcn/card": "./src/ui/shadcn/card.tsx",
+    "./ui/shadcn/dropdown-menu": "./src/ui/shadcn/dropdown-menu.tsx",
+    "./ui/shadcn/progress": "./src/ui/shadcn/progress.tsx",
+    "./ui/shadcn/utils": "./src/ui/shadcn/utils.ts"
   },
   "peerDependencies": {
     "@prisma/client": "^6.10.0",
     "bcryptjs": "^3.0.2",
     "jose": "^6.0.11",
-    "zod": "^3.25.0",
     "next": "^15.3.0",
     "react": "^19.1.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "zod": "^3.25.0"
+  },
+  "dependencies": {
+    "@radix-ui/react-dropdown-menu": "^2.1.15",
+    "@radix-ui/react-progress": "^1.1.7",
+    "@radix-ui/react-slot": "^1.2.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.525.0",
+    "recharts": "^2.15.4",
+    "tailwind-merge": "^3.3.1"
   }
 }

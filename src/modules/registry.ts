@@ -6,7 +6,8 @@
 //   - les modules du catalogue pas encore installés (« à venir »).
 // =============================================================================
 import type { EntreeMenu, Indicateur, ModuleDef, SectionFiche } from "@sdek/noyau/modules";
-import { CATALOGUE } from "./catalogue";
+import type { NomIcone } from "@sdek/noyau/ui/icones";
+import { CATALOGUE, type IdEspace } from "./catalogue";
 import { MODULES_INSTALLES } from "./installes.generated";
 import { manifesteSocle } from "./socle";
 
@@ -18,6 +19,9 @@ export type ModuleAffiche = {
   version?: string;
   statut: "actif" | "a_venir";
   menu: EntreeMenu[];
+  /** Espace du menu et icône (catalogue de la plateforme). */
+  espace: IdEspace | "autres";
+  icone: NomIcone;
 };
 
 export function moduleInstalle(id: string): ModuleDef | undefined {
@@ -33,6 +37,8 @@ export function tousLesModules(): ModuleAffiche[] {
     version: m.version,
     statut: "actif",
     menu: m.menu,
+    espace: m.id === manifesteSocle.id ? "administration" : (CATALOGUE.find((c) => c.id === m.id)?.espace ?? "autres"),
+    icone: m.id === manifesteSocle.id ? "administration" : (CATALOGUE.find((c) => c.id === m.id)?.icone ?? "produits"),
   }));
   const ids = new Set(actifs.map((m) => m.id));
   const prevus: ModuleAffiche[] = CATALOGUE.filter((c) => !ids.has(c.id)).map((c) => ({ ...c, statut: "a_venir", menu: [] }));

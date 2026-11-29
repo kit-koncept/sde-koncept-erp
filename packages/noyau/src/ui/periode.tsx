@@ -32,10 +32,10 @@ export function SelecteurPeriode({
   const suivante = decalerPeriode(periode, 1);
   const finIncluse = new Date(periode.fin.getTime() - 86_400_000);
   const ongletClasse = (actif: boolean) =>
-    `rounded-md px-3 py-1.5 text-sm ${actif ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`;
+    `rounded-full px-4 py-1.5 text-sm font-semibold transition ${actif ? "bg-primary text-white" : "text-foreground/65 hover:bg-muted"}`;
 
   return (
-    <div className="mb-6 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="mb-6 rounded-[26px] border border-white bg-card p-4 shadow-[0_1px_2px_rgba(38,35,58,0.04),0_10px_30px_-18px_rgba(38,35,58,0.18)]">
       <nav aria-label="Type de période" className="flex flex-wrap gap-1">
         {TYPES_PERIODE.filter((t) => t !== "personnalisee").map((t) => (
           <Link key={t} href={lien(base, { periode: t, ref: periode.reference })} className={ongletClasse(periode.type === t)}>
@@ -45,12 +45,12 @@ export function SelecteurPeriode({
       </nav>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Link href={lien(base, parametresPeriode(precedente))} className="rounded-md border border-slate-300 px-2.5 py-1 text-sm hover:bg-slate-50" aria-label="Période précédente">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={lien(base, parametresPeriode(precedente))} className="rounded-lg border border-slate-300 px-2.5 py-1 text-sm hover:bg-slate-50" aria-label="Période précédente">
             ◀
           </Link>
-          <span className="min-w-48 text-center font-medium text-slate-900">{periode.libelle}</span>
-          <Link href={lien(base, parametresPeriode(suivante))} className="rounded-md border border-slate-300 px-2.5 py-1 text-sm hover:bg-slate-50" aria-label="Période suivante">
+          <span className="min-w-0 flex-1 text-center font-medium text-slate-900 sm:min-w-48 sm:flex-none">{periode.libelle}</span>
+          <Link href={lien(base, parametresPeriode(suivante))} className="rounded-lg border border-slate-300 px-2.5 py-1 text-sm hover:bg-slate-50" aria-label="Période suivante">
             ▶
           </Link>
           {periode.type !== "personnalisee" && (
@@ -67,11 +67,11 @@ export function SelecteurPeriode({
           ))}
           <label className="text-slate-600">
             Du
-            <input type="date" name="du" defaultValue={dateIso(periode.debut)} required className="ml-1 rounded-md border border-slate-300 px-2 py-1" />
+            <input type="date" name="du" defaultValue={dateIso(periode.debut)} required className="ml-1 rounded-lg border border-slate-300 px-2 py-1" />
           </label>
           <label className="text-slate-600">
             au
-            <input type="date" name="au" defaultValue={dateIso(finIncluse)} required className="ml-1 rounded-md border border-slate-300 px-2 py-1" />
+            <input type="date" name="au" defaultValue={dateIso(finIncluse)} required className="ml-1 rounded-lg border border-slate-300 px-2 py-1" />
           </label>
           <button type="submit" className={ongletClasse(periode.type === "personnalisee")}>
             Dates libres
@@ -99,8 +99,8 @@ export function Chiffre({
   const evo = precedent === undefined ? undefined : evolution(valeur, precedent);
   const contenu = (
     <>
-      <div className="text-xs uppercase tracking-wide text-slate-500">{libelle}</div>
-      <div className="mt-1 text-2xl font-semibold text-slate-900">{format(valeur)}</div>
+      <div className="text-[13px] font-medium text-muted-foreground">{libelle}</div>
+      <div className="mt-1 text-[22px] font-bold tracking-tight text-foreground">{format(valeur)}</div>
       {precedent !== undefined && evo !== undefined && (
         <div className="mt-0.5 text-xs text-slate-500">
           {evo === null ? (
@@ -115,11 +115,11 @@ export function Chiffre({
     </>
   );
   return href ? (
-    <Link href={href} className="block rounded-md border border-slate-100 p-3 hover:border-amber-300">
+    <Link href={href} className="block rounded-2xl bg-muted p-4 transition hover:bg-accent">
       {contenu}
     </Link>
   ) : (
-    <div className="rounded-md border border-slate-100 p-3">{contenu}</div>
+    <div className="rounded-2xl bg-muted p-4">{contenu}</div>
   );
 }
 

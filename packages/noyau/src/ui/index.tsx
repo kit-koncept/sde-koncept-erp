@@ -1,5 +1,5 @@
 // Composants d'interface réutilisés par tous les modules.
-import type { ReactNode, InputHTMLAttributes, SelectHTMLAttributes, ButtonHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { Children, Fragment, cloneElement, isValidElement, type ReactElement, type ReactNode, type InputHTMLAttributes, type SelectHTMLAttributes, type ButtonHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 export function EnTetePage({ titre, sousTitre, actions }: { titre: string; sousTitre?: string; actions?: ReactNode }) {
   return (
@@ -15,7 +15,7 @@ export function EnTetePage({ titre, sousTitre, actions }: { titre: string; sousT
 
 export function Carte({ titre, children, className = "" }: { titre?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-[26px] border border-white bg-card p-4 shadow-[0_1px_2px_rgba(38,35,58,0.04),0_10px_30px_-18px_rgba(38,35,58,0.18)] sm:p-6 ${className}`}>
+    <section className={`rounded-[26px] border border-white bg-card p-4 shadow-[0_1px_2px_rgba(38,35,58,0.04),0_10px_30px_-18px_rgba(38,35,58,0.18)] sm:p-5 2xl:p-6 ${className}`}>
       {titre && <h2 className="mb-4 text-base font-bold tracking-tight text-foreground">{titre}</h2>}
       {children}
     </section>
@@ -102,20 +102,42 @@ export function Badge({ children, couleur = "gris" }: { children: ReactNode; cou
   return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${styles}`}>{children}</span>;
 }
 
+/** Cellules d'une ligne (les fragments sont dépliés). */
+function cellules(enfants: ReactNode): ReactElement[] {
+  return Children.toArray(enfants).flatMap((c) =>
+    isValidElement<{ children?: ReactNode }>(c) && c.type === Fragment ? cellules(c.props.children) : isValidElement(c) ? [c] : [],
+  );
+}
+
+/**
+ * Tableau de données. Sur ordinateur : tableau classique. Sur téléphone : chaque ligne devient une fiche
+ * (« Colonne : valeur ») — pas de défilement horizontal. Le nom de la colonne est ajouté à chaque cellule.
+ */
 export function Tableau({ entetes, children }: { entetes: string[]; children: ReactNode }) {
+  const lignes = Children.map(children, (ligne) => {
+    if (!isValidElement<{ children?: ReactNode }>(ligne) || ligne.type !== "tr") return ligne;
+    let col = 0;
+    const cells = cellules(ligne.props.children).map((td) => {
+      const props = td.props as { colSpan?: number };
+      const libelle = entetes[col] ?? "";
+      col += props.colSpan ?? 1;
+      return cloneElement(td as ReactElement<{ "data-label"?: string }>, { "data-label": props.colSpan && props.colSpan > 1 ? "" : libelle });
+    });
+    return cloneElement(ligne, {}, ...cells);
+  });
   return (
-    <div className="-mx-4 overflow-x-auto sm:mx-0 sm:rounded-2xl sm:border sm:border-border">
-      <table className="min-w-full divide-y divide-border text-sm">
+    <div className="md:overflow-x-auto md:rounded-2xl md:border md:border-border">
+      <table className="tableau-cartes min-w-full text-sm md:divide-y md:divide-border">
         <thead className="bg-muted">
           <tr>
-            {entetes.map((e) => (
-              <th key={e} className="whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+            {entetes.map((e, i) => (
+              <th key={`${e}-${i}`} className="px-2.5 py-2.5 2xl:px-3 text-left align-bottom text-[11px] font-bold uppercase leading-tight tracking-[0.08em] text-muted-foreground">
                 {e}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border/70 bg-white [&>tr]:transition-colors [&>tr:hover]:bg-accent/40 [&_td]:whitespace-nowrap">{children}</tbody>
+        <tbody className="bg-white md:divide-y md:divide-border/70 [&>tr]:transition-colors md:[&>tr:hover]:bg-accent/40 md:[&_td.text-right]:whitespace-nowrap md:[&_td.tabular-nums]:whitespace-nowrap md:[&_td]:px-2.5 2xl:[&_td]:px-3">{lignes}</tbody>
       </table>
     </div>
   );

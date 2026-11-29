@@ -59,13 +59,13 @@ export default async function PageDroits({ searchParams }: { searchParams: Promi
       <form action={enregistrerDroits} className="space-y-6">
         {parModule.map(([module, perms]) => (
           <Carte key={module} titre={nomsModules.get(module) ?? module}>
-            <div className="overflow-x-auto">
-              <table className="min-w-full text-sm">
+            <div className="md:overflow-x-auto">
+              <table className="tableau-cartes min-w-full text-sm">
                 <thead>
                   <tr className="text-left text-slate-600">
                     <th className="py-2 pr-4 font-medium">Droit</th>
                     {parametrables.map((r) => (
-                      <th key={r.code} className="px-2 py-2 text-center font-medium" title={r.description ?? ""}>
+                      <th key={r.code} className="px-1.5 py-2 text-center text-xs font-medium leading-tight" title={r.description ?? ""}>
                         {r.libelle}
                       </th>
                     ))}
@@ -76,15 +76,15 @@ export default async function PageDroits({ searchParams }: { searchParams: Promi
                     const reserve = PERMISSIONS_RESERVEES.includes(p.code);
                     return (
                       <tr key={p.code} className={reserve ? "bg-slate-50" : ""}>
-                        <td className="py-2 pr-4">
-                          <div className="text-slate-800">
+                        <td className="py-2 pr-4" data-label="">
+                          <div className="font-semibold text-slate-800 md:font-normal">
                             {reserve && <span aria-hidden>🔒 </span>}
                             {p.libelle}
                           </div>
                           <div className="font-mono text-xs text-slate-400">{p.code}</div>
                         </td>
                         {parametrables.map(({ code: r, libelle }) => (
-                          <td key={r} className="px-2 py-2 text-center">
+                          <td key={r} className="px-2 py-2 text-center" data-label={libelle}>
                             {reserve ? (
                               <span className="text-slate-300" title="Réservé à l'administrateur et à la DG">—</span>
                             ) : (

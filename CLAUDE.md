@@ -18,4 +18,7 @@
 - Données : pas de relation Prisma entre modules (stocker l'identifiant), tables
   préfixées par l'id du module.
 - Avant de livrer : `npm run modules:sync`, `npm test`, `npm run typecheck`,
-  `npm run lint`, `npm run build`, puis un parcours réel dans le navigateur.
+  `npm run lint`, `npm run build`, `npm run verifier:ergonomie` (serveur lancé : aucune barre de défilement
+  ni débordement sur ordinateur, portable et téléphone), puis un parcours réel dans le navigateur.
+- Ergonomie : se mettre à la place de l'utilisateur. Un seul endroit par niveau de navigation ; pas d'action
+  dans les onglets ; pas de champ ou de ligne vide imposés ; vocabulaire du métier, pas de jargon.

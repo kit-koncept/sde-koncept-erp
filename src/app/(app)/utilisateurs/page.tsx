@@ -31,14 +31,14 @@ export default async function PageUtilisateurs({ searchParams }: { searchParams:
 
       <div className="space-y-6">
         <Carte>
-          <Tableau entetes={["Nom", "Email", "Rôle", "Statut", "Dernière connexion", "Actions"]}>
+          <Tableau entetes={["Utilisateur", "Rôle", "Statut", "Dernière connexion", "Actions"]}>
             {utilisateurs.map((u) => (
               <tr key={u.id} className={u.actif ? "" : "opacity-60"}>
                 <td className="px-3 py-2 font-medium text-slate-800">
                   {u.nom}
                   {u.id === session.userId && <span className="ml-2 text-xs text-slate-500">(vous)</span>}
+                  <a href={`mailto:${u.email}`} className="block text-xs font-normal text-muted-foreground hover:underline">{u.email}</a>
                 </td>
-                <td className="px-3 py-2 text-slate-600"><a href={`mailto:${u.email}`} className="break-all hover:underline">{u.email}</a></td>
                 <td className="px-3 py-2">
                   <form action={modifierRole} className="flex items-center gap-2">
                     <input type="hidden" name="id" value={u.id} />

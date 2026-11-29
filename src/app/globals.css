@@ -102,6 +102,52 @@ td,
   background-size: 14px 14px;
 }
 
+/* Tableaux sur téléphone : une fiche par ligne (« Colonne : valeur »), sans défilement horizontal. */
+@media (max-width: 767px) {
+  .tableau-cartes,
+  .tableau-cartes tbody {
+    display: block;
+  }
+  .tableau-cartes thead {
+    display: none;
+  }
+  .tableau-cartes tbody > tr {
+    display: block;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0;
+    border-radius: 1.25rem;
+    background: var(--muted);
+  }
+  .tableau-cartes tbody > tr > td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.3rem 1rem !important;
+    max-width: none !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-align: right;
+  }
+  .tableau-cartes tbody > tr > td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+  .tableau-cartes tbody > tr > td[data-label=""]::before {
+    content: none;
+  }
+  .tableau-cartes tbody > tr > td[data-label=""] {
+    justify-content: flex-end;
+  }
+  .tableau-cartes tbody > tr > td:empty {
+    display: none;
+  }
+}
+
 @media print {
   body {
     background: #fff;

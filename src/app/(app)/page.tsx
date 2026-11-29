@@ -72,7 +72,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
       </div>
 
       {raccourcis.length > 0 && (
-        <div className="mb-6 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+        <div className="mb-6 flex flex-wrap gap-2">
           {raccourcis.map((r) => (
             <Link key={r.href} href={r.href} className="group flex shrink-0 items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold text-foreground shadow-sm transition hover:shadow-md">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-citron text-primary transition group-hover:bg-primary group-hover:text-citron">

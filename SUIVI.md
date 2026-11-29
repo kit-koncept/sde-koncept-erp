@@ -19,7 +19,7 @@ Légende des statuts :
 
 | # | Module | Dépôt | Statut | Version | PR | Livré le | Validé le | Validé par |
 |---|--------|-------|--------|---------|----|----------|-----------|------------|
-| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.6 fusionné (à valider à l'usage) | 1.6.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) · [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 (1.4) | Davy |
+| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.6.1 fusionné (à valider à l'usage) | 1.6.1 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) · [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 (1.4) | Davy |
 | 1 | Tiers : prospects, clients, fournisseurs, prestataires, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ✅ 1.3 validé | 1.3.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · [#2](https://github.com/kit-koncept/sde-module-tiers/pull/2) · [#3](https://github.com/kit-koncept/sde-module-tiers/pull/3) · [#4](https://github.com/kit-koncept/sde-module-tiers/pull/4) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) | 23/11/2026 | 29/11/2026 (1.3) | Davy |
 | 2 | Produits & tarifs (achat / vente, nomenclatures) | [`module/produits`](https://github.com/kit-koncept/kit-koncept/tree/module/produits) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
 | 3 | Stock (mouvements, valeur, rotation) | [`module/stock`](https://github.com/kit-koncept/kit-koncept/tree/module/stock) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
@@ -96,6 +96,18 @@ Remarques de la direction (12/11/2026), à respecter dans les modules concernés
 ---
 
 ## Journal des livraisons
+
+### Socle 1.6.1 — plus aucune barre de défilement · livré et fusionné le 29/11/2026 · à valider à l'usage
+Remarque de Davy : barre de défilement dans le menu, tableaux serrés dans de petites cartes avec barre de défilement.
+
+- Nouveau contrôle automatique `npm run verifier:ergonomie` : parcourt les 74 pages sur ordinateur (1366×768), portable (1280×720) et téléphone, et signale tout débordement. **Avant : 143 débordements. Après : 0.** Il est désormais obligatoire avant chaque livraison (CLAUDE.md).
+- Menu : plus compact, sans champ de recherche (inutile avec 14 entrées), sans barre visible ; se resserre tout seul sur les écrans peu hauts.
+- Tableaux sur téléphone : chaque ligne devient une fiche « Colonne : valeur » (toute l'application, y compris « Droits par rôle »).
+- Tableaux sur ordinateur : les montants restent sur une ligne, les textes passent à la ligne ; colonnes « Objet » réduites (texte complet au survol) ; cartes côte à côte seulement quand la place le permet.
+- Utilisateurs : l'email est sous le nom (une colonne de moins). Stock : « Par » intégré à « Origine / motif ».
+- Calendrier et planning lisibles sur téléphone (pastilles par jour + liste du mois).
+
+Modules : Agenda 1.1.3, Trésorerie 1.1.1, Marges 1.1.2, Ventes 1.1.1, Stock 1.1.1, Frais 1.1.2, Achats 1.0.1 (PR #14 à #20).
 
 ### Socle 1.6 — ergonomie simplifiée dans toute l'application · livré et fusionné le 29/11/2026 · à valider à l'usage
 Remarques de Davy : menus pas optimisés, pas de tableau de bord général visible, affichages peu ergonomiques, impossible d'ajouter des produits en stock ; « ça vaut pour toute l'app ».

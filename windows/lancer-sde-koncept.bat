@@ -1,9 +1,15 @@
 @echo off
 chcp 65001 >nul
 title ERP SDE Koncept - laisser cette fenetre ouverte
-set "DOSSIER=%USERPROFILE%\sde-koncept-erp"
-if not exist "%DOSSIER%\package.json" (
-  echo L'application n'est pas installee. Lancez d'abord installer-sde-koncept.bat.
+REM --- Dossier de l'application : à côté de ce fichier, puis C:\Projets, puis le dossier utilisateur
+set "DOSSIER="
+if exist "%~dp0..\package.json" set "DOSSIER=%~dp0.."
+if not defined DOSSIER if exist "%~dp0package.json" set "DOSSIER=%~dp0"
+if not defined DOSSIER if exist "C:\Projets\sde-koncept-erp\package.json" set "DOSSIER=C:\Projets\sde-koncept-erp"
+if not defined DOSSIER if exist "%USERPROFILE%\sde-koncept-erp\package.json" set "DOSSIER=%USERPROFILE%\sde-koncept-erp"
+if not defined DOSSIER (
+  echo L'application n'a pas ete trouvee : ni dans C:\Projets\sde-koncept-erp, ni dans %USERPROFILE%\sde-koncept-erp.
+  echo Lancez d'abord installer-sde-koncept.bat, ou placez ce fichier dans le dossier de l'application.
   pause
   exit /b 1
 )

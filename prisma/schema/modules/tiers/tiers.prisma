@@ -12,6 +12,24 @@ enum TiersNature {
   PROSPECT
   CLIENT
   FOURNISSEUR
+  PRESTATAIRE // sous-traitant, artisan, partenaire de chantier
+}
+
+/// Taille / statut de la structure (fournisseurs et prestataires)
+enum TiersTailleStructure {
+  ENTREPRISE_INDIVIDUELLE
+  SOUS_TRAITANT_INDEPENDANT
+  TPE
+  PME
+  GRANDE_ENTREPRISE
+}
+
+enum TiersTypeTelephone {
+  FIXE
+  MOBILE
+  WHATSAPP
+  FAX
+  AUTRE
 }
 
 enum TiersTypePersonne {
@@ -84,6 +102,9 @@ model TiersFiche {
   conditionsAchat   String?              @map("conditions_achat")
   produitsFournis   String?              @map("produits_fournis")
   delaiLivraisonJours Int?               @map("delai_livraison_jours")
+  // Fournisseurs et prestataires : taille de la structure et métiers
+  tailleStructure   TiersTailleStructure? @map("taille_structure")
+  effectif          Int?
   // Suivi
   commercialId      String?              @map("commercial_id")
   notes             String?
@@ -93,9 +114,11 @@ model TiersFiche {
   creeLe            DateTime             @default(now()) @map("cree_le")
   modifieLe         DateTime             @updatedAt @map("modifie_le")
 
-  contacts  TiersContact[]
-  sites     TiersSite[]
-  echanges  TiersEchange[]
+  contacts    TiersContact[]
+  sites       TiersSite[]
+  echanges    TiersEchange[]
+  telephones  TiersTelephone[]
+  metiers     TiersFicheMetier[]
 
   @@index([nature, actif])
   @@index([nomRecherche])
@@ -161,4 +184,41 @@ model TiersEchange {
   @@index([ficheId, date])
   @@index([relanceLe, relanceFaite])
   @@map("tiers_echanges")
+}
+
+/// Numéros de téléphone supplémentaires d'une fiche (le principal est dans tiers_fiches.telephone)
+model TiersTelephone {
+  id      Int                @id @default(autoincrement())
+  ficheId Int                @map("fiche_id")
+  fiche   TiersFiche         @relation(fields: [ficheId], references: [id], onDelete: Cascade)
+  type    TiersTypeTelephone @default(FIXE)
+  numero  String
+  libelle String?            // ex. "Standard", "Direction", "Atelier"
+  creeLe  DateTime           @default(now()) @map("cree_le")
+
+  @@index([ficheId])
+  @@map("tiers_telephones")
+}
+
+/// Liste des métiers / compétences (modifiable dans Tiers → Métiers)
+model TiersMetier {
+  id     Int                @id @default(autoincrement())
+  nom    String             @unique
+  ordre  Int                @default(100)
+  actif  Boolean            @default(true)
+  fiches TiersFicheMetier[]
+
+  @@map("tiers_metiers")
+}
+
+/// Métiers d'un fournisseur ou d'un prestataire
+model TiersFicheMetier {
+  ficheId  Int         @map("fiche_id")
+  fiche    TiersFiche  @relation(fields: [ficheId], references: [id], onDelete: Cascade)
+  metierId Int         @map("metier_id")
+  metier   TiersMetier @relation(fields: [metierId], references: [id], onDelete: Cascade)
+
+  @@id([ficheId, metierId])
+  @@index([metierId])
+  @@map("tiers_fiches_metiers")
 }

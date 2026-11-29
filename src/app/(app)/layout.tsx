@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { MenuLateral, type GroupeMenu } from "@sdek/noyau/ui/menu-lateral";
 import { exigerSession } from "@sdek/noyau/auth/current-user";
-import { LIBELLES_ROLES, peut, type RoleCode } from "@sdek/noyau/auth/permissions";
+import { peut } from "@sdek/noyau/auth/permissions";
 import { TABLEAUX_DE_BORD, permissionTableau } from "@sdek/noyau/tableaux-de-bord";
+import { db } from "@sdek/noyau/db";
 import { tousLesModules } from "@/modules/registry";
 import { seDeconnecter } from "../connexion/actions";
 
 export default async function LayoutApplication({ children }: { children: React.ReactNode }) {
   const session = await exigerSession();
+  const societe = await db.societe.findUnique({ where: { id: 1 }, select: { raisonSociale: true, logoType: true, logoModifieLe: true } });
 
   // Le menu est construit à partir du registre des modules et des droits de l'utilisateur.
   const tableaux: GroupeMenu = {
@@ -29,9 +31,18 @@ export default async function LayoutApplication({ children }: { children: React.
     <div className="flex min-h-screen flex-col md:flex-row">
       <aside className="w-full shrink-0 bg-slate-900 text-slate-100 md:w-64">
         <div className="flex items-center gap-3 px-5 py-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-amber-600 font-bold">SK</div>
+          {societe?.logoType ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={`/api/societe/logo?v=${societe.logoModifieLe?.getTime() ?? 0}`}
+              alt=""
+              className="h-10 w-10 rounded-md bg-white object-contain p-0.5"
+            />
+          ) : (
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-amber-600 font-bold">SK</div>
+          )}
           <div>
-            <div className="text-sm font-semibold">SDE Koncept</div>
+            <div className="text-sm font-semibold">{societe?.raisonSociale ?? "SDE Koncept"}</div>
             <div className="text-xs text-slate-400">Gestion</div>
           </div>
         </div>
@@ -41,7 +52,7 @@ export default async function LayoutApplication({ children }: { children: React.
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-end gap-4 border-b border-slate-200 bg-white px-4 py-3 text-sm md:px-6">
           <Link href="/mon-compte" className="text-slate-700 hover:underline">
-            {session.nom} · {LIBELLES_ROLES[session.role as RoleCode] ?? session.role}
+            {session.nom} · {session.roleLibelle}
           </Link>
           <form action={seDeconnecter}>
             <button type="submit" className="text-slate-500 hover:text-slate-900">

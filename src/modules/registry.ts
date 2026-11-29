@@ -51,3 +51,17 @@ export function ordrePermissions(): Map<string, number> {
   const codes = [manifesteSocle, ...MODULES_INSTALLES].flatMap((m) => m.permissions.map((p) => p.code));
   return new Map(codes.map((c, i) => [c, i]));
 }
+
+/** Nom lisible et lien d'un élément du journal d'activité (déclarés dans les manifestes). */
+export function decrireEntite(entite: string, entiteId?: string | null): { libelle: string; lien?: string } {
+  for (const m of [manifesteSocle, ...MODULES_INSTALLES]) {
+    const e = m.entites?.[entite];
+    if (e) return { libelle: e.libelle, lien: e.lien ? e.lien.replace(":id", encodeURIComponent(entiteId ?? "")) : undefined };
+  }
+  return { libelle: entite };
+}
+
+/** Tous les types d'éléments connus (pour le filtre du journal). */
+export function entitesConnues(): { code: string; libelle: string }[] {
+  return [manifesteSocle, ...MODULES_INSTALLES].flatMap((m) => Object.entries(m.entites ?? {}).map(([code, e]) => ({ code, libelle: e.libelle })));
+}

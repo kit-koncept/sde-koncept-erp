@@ -6,7 +6,6 @@ import { z } from "zod";
 import { db } from "@sdek/noyau/db";
 import { exigerPermission } from "@sdek/noyau/auth/current-user";
 import { hacherMotDePasse, motDePasseValide } from "@sdek/noyau/auth/password";
-import { ROLES } from "@sdek/noyau/auth/permissions";
 import { journaliser } from "@sdek/noyau/audit";
 
 const RETOUR = "/utilisateurs";
@@ -17,11 +16,18 @@ async function resteUnAdminActif(saufId: string): Promise<boolean> {
   return n > 0;
 }
 
+/** Le rôle doit exister et être actif. */
+async function roleValide(code: unknown): Promise<string | null> {
+  if (typeof code !== "string" || !code) return null;
+  const r = await db.role.findUnique({ where: { code }, select: { actif: true } });
+  return r?.actif ? code : null;
+}
+
 const schemaCreation = z.object({
   nom: z.string().trim().min(2).max(100),
   email: z.string().trim().toLowerCase().email(),
   telephone: z.string().trim().max(30).transform((v) => (v === "" ? null : v)),
-  role: z.enum(ROLES),
+  role: z.string(),
   motDePasse: z.string(),
 });
 
@@ -34,7 +40,7 @@ export async function creerUtilisateur(formData: FormData) {
     role: formData.get("role"),
     motDePasse: String(formData.get("motDePasse") ?? ""),
   });
-  if (!res.success) redirect(`${RETOUR}?erreur=invalide`);
+  if (!res.success || !(await roleValide(res.data.role))) redirect(`${RETOUR}?erreur=invalide`);
   if (motDePasseValide(res.data.motDePasse)) redirect(`${RETOUR}?erreur=mot-de-passe-faible`);
   if (await db.utilisateur.findUnique({ where: { email: res.data.email } })) redirect(`${RETOUR}?erreur=email-existe`);
 
@@ -50,15 +56,15 @@ export async function creerUtilisateur(formData: FormData) {
 export async function modifierRole(formData: FormData) {
   const session = await exigerPermission("utilisateurs.gerer");
   const id = String(formData.get("id") ?? "");
-  const role = z.enum(ROLES).safeParse(formData.get("role"));
-  if (!id || !role.success) redirect(`${RETOUR}?erreur=invalide`);
+  const role = await roleValide(formData.get("role"));
+  if (!id || !role) redirect(`${RETOUR}?erreur=invalide`);
 
   const u = await db.utilisateur.findUnique({ where: { id } });
   if (!u) redirect(`${RETOUR}?erreur=invalide`);
-  if (u.role === "ADMIN" && role.data !== "ADMIN" && !(await resteUnAdminActif(id))) redirect(`${RETOUR}?erreur=dernier-admin`);
+  if (u.role === "ADMIN" && role !== "ADMIN" && !(await resteUnAdminActif(id))) redirect(`${RETOUR}?erreur=dernier-admin`);
 
-  await db.utilisateur.update({ where: { id }, data: { role: role.data } });
-  await journaliser({ utilisateurId: session.userId, action: "MODIFICATION", entite: "Utilisateur", entiteId: id, details: { role: { avant: u.role, apres: role.data } } });
+  await db.utilisateur.update({ where: { id }, data: { role } });
+  await journaliser({ utilisateurId: session.userId, action: "MODIFICATION", entite: "Utilisateur", entiteId: id, details: { role: { avant: u.role, apres: role } } });
   revalidatePath(RETOUR);
   redirect(`${RETOUR}?ok=enregistre`);
 }

@@ -19,17 +19,17 @@ Légende des statuts :
 
 | # | Module | Dépôt | Statut | Version | PR | Livré le | Validé le | Validé par |
 |---|--------|-------|--------|---------|----|----------|-----------|------------|
-| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.2 validé · 👀 1.3 et 1.4 en revue | 1.4.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) · [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 12/11/2026 (1.2) | Direction |
-| 1 | Tiers : prospects, clients, fournisseurs, prestataires, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ✅ 1.1 validé · 👀 1.2 et 1.3 en revue | 1.3.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · [#2](https://github.com/kit-koncept/sde-module-tiers/pull/2) · [#3](https://github.com/kit-koncept/sde-module-tiers/pull/3) · [#4](https://github.com/kit-koncept/sde-module-tiers/pull/4) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) | 21/11/2026 | 12/11/2026 (1.1) | Direction |
-| 2 | Produits & tarifs (achat / vente, nomenclatures) | [`module/produits`](https://github.com/kit-koncept/kit-koncept/tree/module/produits) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
-| 3 | Stock (mouvements, valeur, rotation) | [`module/stock`](https://github.com/kit-koncept/kit-koncept/tree/module/stock) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
-| 4 | Ventes : devis → commande → acompte → BL → facture | [`module/ventes`](https://github.com/kit-koncept/kit-koncept/tree/module/ventes) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
-| 5 | Achats fournisseurs | [`module/achats`](https://github.com/kit-koncept/kit-koncept/tree/module/achats) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
-| 6 | Frais & charges (structure, salaires, commissions, déplacements, communication, R&D, impôts) | [`module/frais`](https://github.com/kit-koncept/kit-koncept/tree/module/frais) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
-| 7 | Trésorerie | [`module/tresorerie`](https://github.com/kit-koncept/kit-koncept/tree/module/tresorerie) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
-| 8 | Marges (brute, nette, résiduelle) & statistiques | [`module/marges`](https://github.com/kit-koncept/kit-koncept/tree/module/marges) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
-| 9 | Chantiers BTP (situations de travaux, réunions, photos, GED) | [`module/btp`](https://github.com/kit-koncept/kit-koncept/tree/module/btp) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
-| 10 | Agenda 360° & planning GANTT | [`module/agenda`](https://github.com/kit-koncept/kit-koncept/tree/module/agenda) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
+| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.4 validé | 1.4.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) · [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 (1.4) | Davy |
+| 1 | Tiers : prospects, clients, fournisseurs, prestataires, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ✅ 1.3 validé | 1.3.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · [#2](https://github.com/kit-koncept/sde-module-tiers/pull/2) · [#3](https://github.com/kit-koncept/sde-module-tiers/pull/3) · [#4](https://github.com/kit-koncept/sde-module-tiers/pull/4) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) | 23/11/2026 | 29/11/2026 (1.3) | Davy |
+| 2 | Produits & tarifs (achat / vente, nomenclatures) | [`module/produits`](https://github.com/kit-koncept/kit-koncept/tree/module/produits) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 3 | Stock (mouvements, valeur, rotation) | [`module/stock`](https://github.com/kit-koncept/kit-koncept/tree/module/stock) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 4 | Ventes : devis → commande → acompte → BL → facture | [`module/ventes`](https://github.com/kit-koncept/kit-koncept/tree/module/ventes) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 5 | Achats fournisseurs | [`module/achats`](https://github.com/kit-koncept/kit-koncept/tree/module/achats) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 6 | Frais & charges (structure, salaires, commissions, déplacements, communication, R&D, impôts) | [`module/frais`](https://github.com/kit-koncept/kit-koncept/tree/module/frais) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 7 | Trésorerie | [`module/tresorerie`](https://github.com/kit-koncept/kit-koncept/tree/module/tresorerie) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 8 | Marges (brute, nette, résiduelle) & statistiques | [`module/marges`](https://github.com/kit-koncept/kit-koncept/tree/module/marges) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 9 | Chantiers BTP (situations de travaux, réunions, photos, GED) | [`module/btp`](https://github.com/kit-koncept/kit-koncept/tree/module/btp) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 10 | Agenda 360° & planning GANTT | [`module/agenda`](https://github.com/kit-koncept/kit-koncept/tree/module/agenda) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
 
 ---
 
@@ -59,6 +59,7 @@ Légende des statuts :
 | 23/11/2026 | Modules 2 à 10 hébergés dans le dépôt **`kit-koncept/kit-koncept`, une branche `module/<id>` par module** (la création de nouveaux dépôts n'étant pas possible depuis la session de Claude). Tiers reste dans `sde-module-tiers`. |
 | 23/11/2026 | **Échanges entre modules** : un module ne lit que les tables des modules dont il dépend, et n'écrit chez eux qu'au travers de leurs **services** (`@sdek/module-<id>/services`). |
 | 23/11/2026 | **Sections de fiche** : un module peut ajouter un bloc à la fiche d'un autre (ex. documents de vente, chantiers sur la fiche client). |
+| 29/11/2026 | Davy demande que **Claude fasse lui-même les fusions et toutes les opérations Git possibles** ; seules les actions qui exigent une personne (réglages GitHub, secrets, tests sur le PC) lui sont laissées, toujours avec les liens directs. PR plateforme #5, #6 et Tiers #3, #4 fusionnées ; vérifications automatiques des 10 modules au vert. |
 | 23/11/2026 | **Comptes de trésorerie** (banques, caisses, mobile money) gérés dans le socle (Administration), utilisés par Ventes, Achats, Frais et Trésorerie. |
 
 ---
@@ -89,14 +90,14 @@ Remarques de la direction (12/11/2026), à respecter dans les modules concernés
 | Q6 | Valider le contenu de chaque tableau de bord (proposition dans `docs/modules/00-socle.md`, section « Tableaux de bord »). | Direction | |
 | Q8 | Valider les **taux de cotisations sociales** saisis par défaut (CNSS 2,5 % salarié / 16 % employeur, plafond 1 500 000 ; CNAMGS 2 % / 4,1 %) — indicatifs, modifiables dans Frais → Paie. | Comptable | |
 | Q9 | Le réglage actuel des taxes en base est TPS « ajoutée » et CSS sur fournitures seulement : à confirmer avec Q1 et Q2 avant d'émettre de vraies factures. | Comptable | |
-| Q10 | Branche par défaut du dépôt `kit-koncept/kit-koncept` à mettre sur `main` (Settings → General → Default branch), et supprimer la branche `module/agenda` créée par erreur dans `sde-koncept-erp`. | Davy | |
+| Q10 | Branche par défaut du dépôt `kit-koncept/kit-koncept` à mettre sur `main`, et supprimer la branche `module/agenda` créée par erreur dans `sde-koncept-erp`. | Davy | Branche par défaut : ✅ fait le 23/11/2026 · suppression de la branche : à faire |
 | Q4 | Envoyer le **logo**, le **modèle d'en-tête / pied de page** et le **devis exemple** (nécessaires pour le modèle PDF et le module Ventes). | Direction | |
 
 ---
 
 ## Journal des livraisons
 
-### Socle 1.4 + modules 2 à 10 (1.0.0) + Tiers 1.3 · livré le 23/11/2026 · 👀 en revue
+### Socle 1.4 + modules 2 à 10 (1.0.0) + Tiers 1.3 · livré le 23/11/2026 · ✅ fusionné le 29/11/2026
 
 | # | Module | Contenu livré |
 |---|---|---|
@@ -137,7 +138,7 @@ Documentation de chaque module : `docs/modules/02-produits.md` à `docs/modules/
 - [ ] Faire répondre le comptable à Q1, Q2, Q8, Q9.
 - [ ] **Validé** → fusion des PR (plateforme #5 puis #6 ; modules : Tiers #3 puis #4).
 
-### Socle 1.3 + Tiers 1.2 — 2e bloc de remarques (13 points) · livré le 21/11/2026 · 👀 en revue
+### Socle 1.3 + Tiers 1.2 — 2e bloc de remarques (13 points) · livré le 21/11/2026 · ✅ fusionné le 29/11/2026
 
 | # | Remarque | Réponse |
 |---|---|---|

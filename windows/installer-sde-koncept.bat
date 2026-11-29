@@ -38,6 +38,7 @@ echo.
 
 REM --- 2. Dossier d'installation -------------------------------------
 set "DOSSIER=%USERPROFILE%\sde-koncept-erp"
+if exist "C:\Projets\sde-koncept-erp\package.json" set "DOSSIER=C:\Projets\sde-koncept-erp"
 if exist "%DOSSIER%\package.json" (
   echo L'application est deja installee dans %DOSSIER%.
   echo Pour la mettre a jour, lancez plutot mettre-a-jour-sde-koncept.bat.

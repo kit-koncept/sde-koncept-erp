@@ -1,36 +1,55 @@
 @echo off
 chcp 65001 >nul
 title Mise a jour - ERP SDE Koncept
-set "DOSSIER=%USERPROFILE%\sde-koncept-erp"
-if not exist "%DOSSIER%\package.json" (
-  echo L'application n'est pas installee dans %DOSSIER%.
-  echo Lancez d'abord installer-sde-koncept.bat.
+REM --- Dossier de l'application : à côté de ce fichier, puis C:\Projets, puis le dossier utilisateur
+set "DOSSIER="
+if exist "%~dp0..\package.json" set "DOSSIER=%~dp0.."
+if not defined DOSSIER if exist "%~dp0package.json" set "DOSSIER=%~dp0"
+if not defined DOSSIER if exist "C:\Projets\sde-koncept-erp\package.json" set "DOSSIER=C:\Projets\sde-koncept-erp"
+if not defined DOSSIER if exist "%USERPROFILE%\sde-koncept-erp\package.json" set "DOSSIER=%USERPROFILE%\sde-koncept-erp"
+if not defined DOSSIER (
+  echo L'application n'a pas ete trouvee : ni dans C:\Projets\sde-koncept-erp, ni dans %USERPROFILE%\sde-koncept-erp.
+  echo Lancez d'abord installer-sde-koncept.bat, ou placez ce fichier dans le dossier de l'application.
   pause
   exit /b 1
 )
 cd /d "%DOSSIER%"
 echo ============================================================
-echo   Mise a jour de l'ERP SDE Koncept, version validee
+echo   Mise a jour de l'ERP SDE Koncept
+echo   Dossier : %CD%
 echo ============================================================
-echo Fermez d'abord l'application si elle est ouverte.
 echo.
+echo [1/6] Arret de l'application si elle est ouverte...
+taskkill /f /im node.exe >nul 2>&1
+timeout /t 2 /nobreak >nul
+
+echo [2/6] Recuperation de la derniere version validee...
+REM Les fichiers generes localement par les mises a jour precedentes sont remis a l'etat du depot
+git checkout -- src/modules/installes.generated.ts src/modules/manifestes.generated.ts package-lock.json >nul 2>&1
+git checkout -- prisma/schema/modules >nul 2>&1
 git checkout main
 if errorlevel 1 goto erreur
-git pull
+git -c submodule.recurse=false pull
 if errorlevel 1 goto erreur
-REM Récupère les modules dans la version épinglée par la plateforme
+
+echo [3/6] Recuperation des modules (une fenetre de connexion GitHub peut s'ouvrir)...
 git submodule sync --recursive
-git submodule update --init --recursive
+git submodule update --init --recursive --force
 if errorlevel 1 goto erreur
+
+echo [4/6] Installation des composants...
 call npm install --no-audit --no-fund
 if errorlevel 1 goto erreur
 call npm run modules:sync
 if errorlevel 1 goto erreur
-echo Mise a jour de la base de donnees, vos donnees sont conservees...
+
+echo [5/6] Mise a jour de la base de donnees, vos donnees sont conservees...
 call npx prisma migrate deploy
 if errorlevel 1 goto erreur
 call npm run db:seed
 if errorlevel 1 goto erreur
+
+echo [6/6] Droits des modules...
 call npm run modules:droits
 if errorlevel 1 goto erreur
 echo.
@@ -43,6 +62,8 @@ exit /b 0
 :erreur
 echo.
 echo ERREUR pendant la mise a jour.
-echo Faites une capture de cette fenetre et envoyez-la a Claude.
+echo Si le message parle de EPERM ou "operation not permitted" : fermez toutes les fenetres
+echo noires de l'application, puis relancez ce fichier. Si cela persiste, redemarrez le PC.
+echo Sinon, faites une capture de cette fenetre et envoyez-la a Claude.
 pause
 exit /b 1

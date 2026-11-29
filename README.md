@@ -3,8 +3,9 @@
 Application de gestion de SDE Koncept (BTP) : CRM, ventes, stock, achats, frais,
 trésorerie, marges, chantiers.
 
-Ce dépôt est la **plateforme hôte**. Chaque module métier vit dans **son propre dépôt
-GitHub** (`sde-module-<id>`) et se branche dans `modules/` comme sous-module Git.
+Ce dépôt est la **plateforme hôte**. Chaque module métier a son propre historique
+(Tiers : dépôt `sde-module-tiers` ; modules 2 à 10 : dépôt `kit-koncept/kit-koncept`, une branche `module/<id>` chacun)
+et se branche dans `modules/` comme sous-module Git.
 
 👉 Avancement et validations : **[SUIVI.md](./SUIVI.md)** ·
 Fonctionnement des modules : **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)**
@@ -66,7 +67,7 @@ docs/                     Architecture et documentation de chaque module
 Voir le détail dans [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md). En résumé :
 
 ```bash
-git submodule add https://github.com/kit-koncept/sde-module-<id> modules/<id>
+git submodule add -b module/<id> https://github.com/kit-koncept/kit-koncept modules/<id>
 npm install && npm run modules:sync
 npm run db:migrate -- --name module_<id>
 npm run modules:droits

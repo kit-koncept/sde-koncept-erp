@@ -124,7 +124,8 @@ async function main() {
     for (const [f, c] of Object.entries(attendus)) {
       if (!fs.existsSync(f) || fs.readFileSync(f, "utf8") !== c) ecarts.push(path.relative(RACINE, f));
     }
-    if (JSON.stringify(lireFragmentsActuels()) !== JSON.stringify(attendusPrisma)) ecarts.push("prisma/schema/modules/");
+    const trie = (o: Record<string, string>) => JSON.stringify(Object.keys(o).sort().map((k) => [k, o[k]]));
+    if (trie(lireFragmentsActuels()) !== trie(attendusPrisma)) ecarts.push("prisma/schema/modules/");
     if (ecarts.length) {
       console.error(`✖ Pas à jour : ${ecarts.join(", ")}. Lancer « npm run modules:sync » puis committer.`);
       process.exit(1);

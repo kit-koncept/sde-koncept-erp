@@ -122,6 +122,33 @@ model Taxe {
 }
 
 // -----------------------------------------------------------------------------
+// COMPTES DE TRÉSORERIE (banques, caisses, mobile money)
+// Utilisés par les règlements des modules Ventes, Achats, Frais et Trésorerie.
+// -----------------------------------------------------------------------------
+
+enum TypeCompteTresorerie {
+  BANQUE
+  CAISSE
+  MOBILE_MONEY
+}
+
+model CompteTresorerie {
+  id            Int                  @id @default(autoincrement())
+  libelle       String               @unique
+  type          TypeCompteTresorerie @default(BANQUE)
+  banque        String?
+  numeroCompte  String?              @map("numero_compte")
+  /// Solde à la date d'ouverture (FCFA)
+  soldeInitial  Decimal              @default(0) @map("solde_initial") @db.Decimal(14, 0)
+  dateOuverture DateTime             @default(now()) @map("date_ouverture")
+  ordre         Int                  @default(100)
+  actif         Boolean              @default(true)
+  creeLe        DateTime             @default(now()) @map("cree_le")
+
+  @@map("comptes_tresorerie")
+}
+
+// -----------------------------------------------------------------------------
 // NUMÉROTATION DES DOCUMENTS
 // Un compteur par type de document, sans trou ni doublon.
 // Format par défaut : {PREFIXE}-{AAAA}-{NUM} → DEV-2026-0001

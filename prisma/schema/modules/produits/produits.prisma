@@ -1,0 +1,130 @@
+// COPIE de modules/produits/prisma/produits.prisma — générée par `npm run modules:sync`.
+// Modifier le fichier d'origine dans le dépôt du module, pas celui-ci.
+
+// =============================================================================
+// MODULE 2 — PRODUITS & TARIFS
+// Catalogue (fournitures, prestations, ouvrages composés), prix d'achat et de
+// vente, nomenclatures, grilles tarifaires par client, historique des prix.
+// Le fournisseur et les clients sont référencés par l'identifiant de leur fiche
+// tiers (module Tiers), sans relation Prisma (règle d'indépendance des modules).
+// =============================================================================
+
+enum ProduitsType {
+  FOURNITURE // matériau, équipement, article revendu
+  PRESTATION // main d'œuvre, étude, transport, location
+  OUVRAGE // ouvrage composé (nomenclature) : ex. m² de dalle = béton + acier + main d'œuvre
+}
+
+model ProduitsCategorie {
+  id       Int               @id @default(autoincrement())
+  nom      String            @unique
+  ordre    Int               @default(500)
+  actif    Boolean           @default(true)
+  articles ProduitsArticle[]
+
+  @@map("produits_categories")
+}
+
+model ProduitsArticle {
+  id                    Int                      @id @default(autoincrement())
+  reference             String                   @unique
+  type                  ProduitsType
+  designation           String
+  description           String?
+  categorieId           Int?                     @map("categorie_id")
+  categorie             ProduitsCategorie?       @relation(fields: [categorieId], references: [id], onDelete: SetNull)
+  unite                 String                   @default("u")
+  /// Prix d'achat HT (fournitures) ou coût unitaire (prestations), FCFA
+  prixAchatHT           Decimal                  @default(0) @map("prix_achat_ht") @db.Decimal(14, 0)
+  /// Frais d'approche en % du prix d'achat (transport, douane, manutention)
+  fraisApprochePourcent Decimal                  @default(0) @map("frais_approche_pourcent") @db.Decimal(6, 2)
+  /// Prix de vente HT du tarif de base, FCFA
+  prixVenteHT           Decimal                  @default(0) @map("prix_vente_ht") @db.Decimal(14, 0)
+  /// Ouvrages : prix de vente = coût de revient × coefficient (si renseigné)
+  coefficientVente      Decimal?                 @map("coefficient_vente") @db.Decimal(6, 3)
+  /// Fiche tiers du fournisseur principal (module Tiers)
+  fournisseurId         Int?                     @map("fournisseur_id")
+  referenceFournisseur  String?                  @map("reference_fournisseur")
+  marque                String?
+  gereEnStock           Boolean                  @default(false) @map("gere_en_stock")
+  seuilAlerte           Decimal?                 @map("seuil_alerte") @db.Decimal(14, 3)
+  actif                 Boolean                  @default(true)
+  creeParId             String?                  @map("cree_par_id")
+  creeLe                DateTime                 @default(now()) @map("cree_le")
+  modifieLe             DateTime                 @updatedAt @map("modifie_le")
+  composants            ProduitsComposant[]      @relation("ouvrage")
+  utiliseDans           ProduitsComposant[]      @relation("composant")
+  prixGrilles           ProduitsPrixGrille[]
+  historique            ProduitsHistoriquePrix[]
+
+  @@index([type, actif])
+  @@index([categorieId])
+  @@index([fournisseurId])
+  @@map("produits_articles")
+}
+
+/// Composition d'un ouvrage (nomenclature)
+model ProduitsComposant {
+  id          Int             @id @default(autoincrement())
+  ouvrageId   Int             @map("ouvrage_id")
+  ouvrage     ProduitsArticle @relation("ouvrage", fields: [ouvrageId], references: [id], onDelete: Cascade)
+  composantId Int             @map("composant_id")
+  composant   ProduitsArticle @relation("composant", fields: [composantId], references: [id], onDelete: Restrict)
+  quantite    Decimal         @db.Decimal(14, 4)
+  ordre       Int             @default(0)
+
+  @@unique([ouvrageId, composantId])
+  @@map("produits_composants")
+}
+
+/// Grille tarifaire : tarif public, entreprises, administrations, revendeurs…
+model ProduitsGrille {
+  id             Int                  @id @default(autoincrement())
+  nom            String               @unique
+  description    String?
+  /// Remise appliquée au prix de base des articles sans prix spécifique (%)
+  remisePourcent Decimal              @default(0) @map("remise_pourcent") @db.Decimal(5, 2)
+  ordre          Int                  @default(100)
+  actif          Boolean              @default(true)
+  prix           ProduitsPrixGrille[]
+  clients        ProduitsGrilleClient[]
+
+  @@map("produits_grilles")
+}
+
+/// Prix spécifique d'un article dans une grille
+model ProduitsPrixGrille {
+  grilleId  Int             @map("grille_id")
+  grille    ProduitsGrille  @relation(fields: [grilleId], references: [id], onDelete: Cascade)
+  articleId Int             @map("article_id")
+  article   ProduitsArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  prixHT    Decimal         @map("prix_ht") @db.Decimal(14, 0)
+  modifieLe DateTime        @updatedAt @map("modifie_le")
+
+  @@id([grilleId, articleId])
+  @@map("produits_prix_grilles")
+}
+
+/// Grille appliquée à un client (fiche tiers)
+model ProduitsGrilleClient {
+  tiersId  Int            @id @map("tiers_id")
+  grilleId Int            @map("grille_id")
+  grille   ProduitsGrille @relation(fields: [grilleId], references: [id], onDelete: Cascade)
+
+  @@map("produits_grilles_clients")
+}
+
+/// Historique des changements de prix d'un article
+model ProduitsHistoriquePrix {
+  id          Int             @id @default(autoincrement())
+  articleId   Int             @map("article_id")
+  article     ProduitsArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  date        DateTime        @default(now())
+  prixAchatHT Decimal         @map("prix_achat_ht") @db.Decimal(14, 0)
+  prixVenteHT Decimal         @map("prix_vente_ht") @db.Decimal(14, 0)
+  parId       String?         @map("par_id")
+  motif       String?
+
+  @@index([articleId, date])
+  @@map("produits_historique_prix")
+}

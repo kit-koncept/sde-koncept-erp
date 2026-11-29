@@ -12,13 +12,15 @@ kit-koncept/sde-koncept-erp            ← PLATEFORME HÔTE (ce dépôt)
 │   └── migrations/                    ← migrations de toute la base
 ├── modules/                           ← un SOUS-MODULE GIT par module
 │   ├── tiers/     → kit-koncept/sde-module-tiers
-│   ├── produits/  → kit-koncept/sde-module-produits
-│   └── …
+│   ├── produits/  → kit-koncept/kit-koncept, branche module/produits
+│   ├── …          → kit-koncept/kit-koncept, branche module/<id>
+│   └── agenda/    → kit-koncept/kit-koncept, branche module/agenda
 └── modele-module/                     ← squelette pour créer un nouveau module
 ```
 
-- **Chaque module est un dépôt GitHub indépendant** (`sde-module-<id>`) : ses propres
-  branches, Pull Requests, versions et historique.
+- **Chaque module a son propre historique** : Tiers dans le dépôt `sde-module-tiers`, les modules 2 à 10
+  dans le dépôt `kit-koncept/kit-koncept`, **une branche `module/<id>` par module** (Pull Requests vers
+  cette branche, versions et CHANGELOG propres).
 - **La plateforme épingle une version précise** de chaque module (le commit du
   sous-module). Un travail en cours dans un module ne casse jamais la plateforme.
 - **Brancher un module = l'ajouter dans `modules/`** + `npm run modules:sync`.
@@ -50,6 +52,13 @@ Un module n'importe **que** depuis `@sdek/noyau/*` :
 | `@sdek/noyau/modules` | Types `ManifesteModule`, `ModuleDef`, `PropsPageModule`, `Indicateur` |
 | `@sdek/noyau/pagination` | `paginer`, `lienPage` (10 lignes par page) |
 | `@sdek/noyau/roles` | `listerRoles`, `rolesParametrables` |
+| `@sdek/noyau/documents` | Lignes de documents : `calculerDocument`, `lireLignes`, `lireMontant`, `MODES_REGLEMENT`, `statutPaiement` |
+| `@sdek/noyau/referentiels` | `taxesActives`, `comptesTresorerie`, `societe`, `nomsUtilisateurs`, `utilisateursActifs` |
+| `@sdek/noyau/dates` | Dates à l'heure du Gabon : `date`, `dateSaisie`, `valeurDate`, `joursEntre`… |
+| `@sdek/noyau/fichiers` | `lireFichier`, `reponseFichier` (pièces jointes ≤ 5 Mo stockées en base) |
+| `@sdek/noyau/ui/editeur-lignes` | Éditeur de lignes (client) avec totaux et taxes en direct |
+| `@sdek/noyau/ui/document` | Mise en page imprimable : `EnTeteDocument`, `TableauLignes`, `BlocTotaux`, `PiedDocument`, `montantEnLettres` |
+| `@sdek/noyau/ui/bouton-imprimer` | Bouton « Imprimer / PDF » |
 | `@sdek/noyau/periodes` | Périodes jour → année, `lirePeriode`, `dansPeriode`, `decalerPeriode` |
 | `@sdek/noyau/tableaux-de-bord` | Liste des 6 tableaux de bord |
 | `@sdek/noyau/ui/periode` | `SelecteurPeriode`, `Chiffre`, `Barres` |
@@ -78,13 +87,17 @@ restent indépendants :
 - Un module peut **lire** les tables du socle (ex. liste des utilisateurs) via `@sdek/noyau/db`, sans jamais y écrire.
 - Un module qui en utilise un autre le déclare dans `dependances` : la plateforme
   refuse de se construire si la dépendance n'est pas installée.
+- Un module peut **lire** les tables d'un module dont il dépend. Pour **écrire** chez lui
+  (ex. Ventes qui crée une sortie de stock), il passe par les fonctions que ce module
+  exporte dans `services.ts` (`import { … } from "@sdek/module-stock/services"`) :
+  chaque module reste seul responsable de ses règles.
 
 ## Cycle de vie
 
 | Action | Où | Commandes |
 |---|---|---|
 | Créer un module | plateforme | `npm run module:nouveau -- <id> <n°> "<Nom>" "<Description>"` puis pousser vers le nouveau dépôt |
-| Installer un module | plateforme | `git submodule add https://github.com/kit-koncept/sde-module-<id> modules/<id>` · `npm install` · `npm run modules:sync` · `npm run db:migrate -- --name module_<id>` · `npm run modules:droits` |
+| Installer un module | plateforme | `git submodule add -b module/<id> https://github.com/kit-koncept/kit-koncept modules/<id>` · `npm install` · `npm run modules:sync` · `npm run db:migrate -- --name module_<id>` · `npm run modules:droits` |
 | Travailler sur un module | dépôt du module (dans `modules/<id>/`) | branche, commits, PR **dans le dépôt du module** |
 | Livrer une nouvelle version | plateforme | `cd modules/<id> && git pull` · `cd ../.. && npm run modules:sync` · migration si besoin · PR sur la plateforme |
 | Retirer un module | plateforme | `git submodule deinit modules/<id>` · `git rm modules/<id>` · `npm run modules:sync` · migration |

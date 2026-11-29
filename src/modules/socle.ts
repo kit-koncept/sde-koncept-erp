@@ -6,8 +6,8 @@ export const manifesteSocle: ManifesteModule = {
   id: "socle",
   numero: 0,
   nom: "Administration",
-  description: "Société, utilisateurs, droits, taxes, numérotation, journal, tableaux de bord.",
-  version: "1.3.0",
+  description: "Société, utilisateurs, droits, taxes, numérotation, comptes de trésorerie, journal, tableaux de bord.",
+  version: "1.4.0",
   permissions: [
     { code: "tableau_de_bord.voir", libelle: "Accéder à la page d'accueil", rolesParDefaut: ["DIRECTION", "COMMERCIAL", "COMPTABLE", "SECRETARIAT", "TECHNIQUE", "CHEF_CHANTIER", "LECTURE"] },
     // Un droit par tableau de bord (DG et administrateur : tous d'office)
@@ -26,6 +26,7 @@ export const manifesteSocle: ManifesteModule = {
     { libelle: "Société", href: "/parametres/societe", permission: "parametres.voir" },
     { libelle: "Taxes", href: "/parametres/taxes", permission: "parametres.voir" },
     { libelle: "Numérotation", href: "/parametres/numerotation", permission: "parametres.voir" },
+    { libelle: "Comptes de trésorerie", href: "/parametres/comptes", permission: "parametres.voir" },
     { libelle: "Utilisateurs", href: "/utilisateurs", permission: "utilisateurs.gerer" },
     { libelle: "Rôles", href: "/parametres/roles", permission: "utilisateurs.gerer" },
     { libelle: "Droits par rôle", href: "/parametres/droits", permission: "utilisateurs.gerer" },
@@ -38,6 +39,7 @@ export const manifesteSocle: ManifesteModule = {
     SequenceDocument: { libelle: "Numérotation", lien: "/parametres/numerotation" },
     DroitRole: { libelle: "Droits par rôle", lien: "/parametres/droits" },
     Role: { libelle: "Rôle", lien: "/parametres/roles" },
+    CompteTresorerie: { libelle: "Compte de trésorerie", lien: "/parametres/comptes" },
     DroitUtilisateur: { libelle: "Droits individuels", lien: "/utilisateurs/:id/droits" },
   },
 };

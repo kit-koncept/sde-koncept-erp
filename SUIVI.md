@@ -3,8 +3,9 @@
 Ce fichier trace **tout ce qui est fait, livré et validé**, module par module.
 Règle : on ne commence un module que lorsque le précédent est **validé**.
 
-Chaque module métier vit dans **son propre dépôt GitHub** (`sde-module-<id>`) et se
-branche sur la plateforme quand il est validé (voir `docs/ARCHITECTURE.md`).
+Chaque module métier est monté dans `modules/<id>` comme sous-module Git : Tiers dans son dépôt
+`sde-module-tiers`, les modules 2 à 10 dans le dépôt `kit-koncept/kit-koncept`, **une branche `module/<id>` par module**
+(voir `docs/ARCHITECTURE.md`).
 
 Légende des statuts :
 - ⏳ À faire
@@ -18,17 +19,17 @@ Légende des statuts :
 
 | # | Module | Dépôt | Statut | Version | PR | Livré le | Validé le | Validé par |
 |---|--------|-------|--------|---------|----|----------|-----------|------------|
-| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.2 validé · 👀 1.3 en revue | 1.3.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) | 21/11/2026 | 12/11/2026 (1.2) | Direction |
-| 1 | Tiers : prospects, clients, fournisseurs, prestataires, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ✅ 1.1 validé · 👀 1.2 en revue | 1.2.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · [#2](https://github.com/kit-koncept/sde-module-tiers/pull/2) · [#3](https://github.com/kit-koncept/sde-module-tiers/pull/3) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) | 21/11/2026 | 12/11/2026 (1.1) | Direction |
-| 2 | Produits & tarifs (achat / vente, nomenclatures) | `sde-module-produits` | ⏳ À faire | | | | | |
-| 3 | Stock (mouvements, valeur, rotation) | `sde-module-stock` | ⏳ À faire | | | | | |
-| 4 | Ventes : devis → commande → acompte → BL → facture | `sde-module-ventes` | ⏳ À faire | | | | | |
-| 5 | Achats fournisseurs | `sde-module-achats` | ⏳ À faire | | | | | |
-| 6 | Frais & charges (structure, salaires, commissions, déplacements, communication, R&D, impôts) | `sde-module-frais` | ⏳ À faire | | | | | |
-| 7 | Trésorerie | `sde-module-tresorerie` | ⏳ À faire | | | | | |
-| 8 | Marges (brute, nette, résiduelle) & statistiques | `sde-module-marges` | ⏳ À faire | | | | | |
-| 9 | Chantiers BTP (situations de travaux, réunions, photos, GED) | `sde-module-btp` | ⏳ À faire | | | | | |
-| 10 | Agenda 360° & planning GANTT | `sde-module-agenda` | ⏳ À faire | | | | | |
+| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.2 validé · 👀 1.3 et 1.4 en revue | 1.4.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) · [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 12/11/2026 (1.2) | Direction |
+| 1 | Tiers : prospects, clients, fournisseurs, prestataires, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ✅ 1.1 validé · 👀 1.2 et 1.3 en revue | 1.3.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · [#2](https://github.com/kit-koncept/sde-module-tiers/pull/2) · [#3](https://github.com/kit-koncept/sde-module-tiers/pull/3) · [#4](https://github.com/kit-koncept/sde-module-tiers/pull/4) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) | 21/11/2026 | 12/11/2026 (1.1) | Direction |
+| 2 | Produits & tarifs (achat / vente, nomenclatures) | [`module/produits`](https://github.com/kit-koncept/kit-koncept/tree/module/produits) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
+| 3 | Stock (mouvements, valeur, rotation) | [`module/stock`](https://github.com/kit-koncept/kit-koncept/tree/module/stock) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
+| 4 | Ventes : devis → commande → acompte → BL → facture | [`module/ventes`](https://github.com/kit-koncept/kit-koncept/tree/module/ventes) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
+| 5 | Achats fournisseurs | [`module/achats`](https://github.com/kit-koncept/kit-koncept/tree/module/achats) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
+| 6 | Frais & charges (structure, salaires, commissions, déplacements, communication, R&D, impôts) | [`module/frais`](https://github.com/kit-koncept/kit-koncept/tree/module/frais) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
+| 7 | Trésorerie | [`module/tresorerie`](https://github.com/kit-koncept/kit-koncept/tree/module/tresorerie) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
+| 8 | Marges (brute, nette, résiduelle) & statistiques | [`module/marges`](https://github.com/kit-koncept/kit-koncept/tree/module/marges) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
+| 9 | Chantiers BTP (situations de travaux, réunions, photos, GED) | [`module/btp`](https://github.com/kit-koncept/kit-koncept/tree/module/btp) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
+| 10 | Agenda 360° & planning GANTT | [`module/agenda`](https://github.com/kit-koncept/kit-koncept/tree/module/agenda) | 👀 1.0 en revue | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | | |
 
 ---
 
@@ -54,6 +55,11 @@ Légende des statuts :
 | 21/11/2026 | **Rôles personnalisables** : les rôles sont en base ; rôles de base ajoutés **Secrétariat** et **Chef de chantier** ; création de rôles depuis l'application ; **droits individuels** (accorder / retirer un droit à une personne précise). |
 | 21/11/2026 | Fiche **Prestataire** (numéro `PRE-`), avec type de structure (entreprise individuelle, sous-traitant indépendant, TPE, PME, grande entreprise) et effectif ; **métiers** modifiables pour fournisseurs et prestataires. |
 | 21/11/2026 | Toutes les listes : **10 lignes par page** avec Précédent / Suivant. |
+| 21/11/2026 | À la demande de Davy, **les modules 2 à 10 sont développés à la suite** sans attendre la validation de chacun ; ils sont livrés ensemble en revue (exception à la règle « un module à la fois »). |
+| 23/11/2026 | Modules 2 à 10 hébergés dans le dépôt **`kit-koncept/kit-koncept`, une branche `module/<id>` par module** (la création de nouveaux dépôts n'étant pas possible depuis la session de Claude). Tiers reste dans `sde-module-tiers`. |
+| 23/11/2026 | **Échanges entre modules** : un module ne lit que les tables des modules dont il dépend, et n'écrit chez eux qu'au travers de leurs **services** (`@sdek/module-<id>/services`). |
+| 23/11/2026 | **Sections de fiche** : un module peut ajouter un bloc à la fiche d'un autre (ex. documents de vente, chantiers sur la fiche client). |
+| 23/11/2026 | **Comptes de trésorerie** (banques, caisses, mobile money) gérés dans le socle (Administration), utilisés par Ventes, Achats, Frais et Trésorerie. |
 
 ---
 
@@ -81,11 +87,55 @@ Remarques de la direction (12/11/2026), à respecter dans les modules concernés
 | Q5 | Créer un jeton GitHub en lecture seule et l'ajouter comme secret `MODULES_TOKEN` (plateforme) et `PLATEFORME_TOKEN` (modules). | Direction | ✅ Fait le 01/11/2026 |
 | Q7 | Valider la liste des **types de structure** des prestataires (entreprise individuelle, sous-traitant indépendant, TPE, PME, grande entreprise) — « définition à améliorer ». | Direction | |
 | Q6 | Valider le contenu de chaque tableau de bord (proposition dans `docs/modules/00-socle.md`, section « Tableaux de bord »). | Direction | |
+| Q8 | Valider les **taux de cotisations sociales** saisis par défaut (CNSS 2,5 % salarié / 16 % employeur, plafond 1 500 000 ; CNAMGS 2 % / 4,1 %) — indicatifs, modifiables dans Frais → Paie. | Comptable | |
+| Q9 | Le réglage actuel des taxes en base est TPS « ajoutée » et CSS sur fournitures seulement : à confirmer avec Q1 et Q2 avant d'émettre de vraies factures. | Comptable | |
+| Q10 | Branche par défaut du dépôt `kit-koncept/kit-koncept` à mettre sur `main` (Settings → General → Default branch), et supprimer la branche `module/agenda` créée par erreur dans `sde-koncept-erp`. | Davy | |
 | Q4 | Envoyer le **logo**, le **modèle d'en-tête / pied de page** et le **devis exemple** (nécessaires pour le modèle PDF et le module Ventes). | Direction | |
 
 ---
 
 ## Journal des livraisons
+
+### Socle 1.4 + modules 2 à 10 (1.0.0) + Tiers 1.3 · livré le 23/11/2026 · 👀 en revue
+
+| # | Module | Contenu livré |
+|---|---|---|
+| 0 | Socle 1.4 | Comptes de trésorerie ; noyau : dates à l'heure du Gabon, calcul des documents (lignes, remises, taxes), éditeur de lignes, mise en page imprimable des documents, fichiers joints, sections de fiche |
+| 1 | Tiers 1.3 | Fiche client : affiche les sections des autres modules (documents de vente, chantiers…) |
+| 2 | Produits & tarifs | Catalogue (articles, prestations, ouvrages composés), catégories, coûts de revient, grilles tarifaires par client, historique des prix, import / export Excel |
+| 3 | Stock | Dépôts, mouvements, coût moyen pondéré (CMUP), transferts, inventaires, valeur du stock, rotation |
+| 4 | Ventes | Devis → commande → acompte → bon de livraison → facture → avoir ; documents imprimables ; encaissements ; comptes clients ; impayés ; statistiques par période |
+| 5 | Achats | Commandes fournisseurs, réceptions (entrée en stock), factures fournisseurs (n° contrôlé, pièce jointe), avoirs, paiements, dettes |
+| 6 | Frais & charges | Dépenses par catégorie, charges fixes récurrentes, personnel, bulletins de paie, cotisations, commissions des commerciaux |
+| 7 | Trésorerie | Soldes par compte, journal, prévisionnel, opérations diverses, virements internes, rapprochement bancaire |
+| 8 | Marges & statistiques | Marge brute → nette → résiduelle ; par client, produit, commercial ; évolution sur 12 mois |
+| 9 | Chantiers BTP | Chantiers, planning GANTT, situations de travaux → facture brouillon (retenue de garantie), réunions, journal, fichiers et photos, intervenants |
+| 10 | Agenda 360° | À faire sur 4 piliers avec rappels automatiques des modules, événements (répétition, rappel X jours avant), calendrier du mois, GANTT multi-chantiers |
+
+Documentation de chaque module : `docs/modules/02-produits.md` à `docs/modules/10-agenda.md`.
+
+**Vérifications effectuées avant livraison**
+- 164 tests automatiques : ✅ · typecheck, lint, compilation : ✅
+- Navigateur, parcours complets : import Excel du catalogue, ouvrage composé (refus des boucles), grille client ;
+  entrée de stock (CMUP 4 900), refus de sortie si stock insuffisant, transfert, inventaire ;
+  chaîne de vente complète avec acompte de 40 % déduit et stock 108 → 58 ; réception partielle, facture fournisseur
+  avec TVA seule, doublon de n° refusé, CMUP 4 951 ; dépenses, charges fixes, paie, commission ; soldes et
+  rapprochement ; marges ; chantier → situation → facture brouillon 351 000 HT avec retenue de 17 550 ;
+  agenda (échéance annuelle avec rappel, réunion hebdomadaire, « Fait », calendrier, GANTT, tableaux de bord) : ✅
+
+**Après fusion, en local** : `mettre-a-jour-sde-koncept.bat` (il récupère les modules, applique les migrations et ajoute les droits).
+
+**Checklist de validation**
+- [ ] Paramétrer les comptes de trésorerie (Administration → Comptes de trésorerie).
+- [ ] Importer ou saisir quelques articles, vérifier les coûts de revient.
+- [ ] Faire un devis → commande → acompte → livraison → facture, l'imprimer, enregistrer l'encaissement.
+- [ ] Faire une commande fournisseur → réception → facture → paiement.
+- [ ] Saisir des dépenses, une charge fixe, un bulletin de paie.
+- [ ] Contrôler les soldes de trésorerie et les marges.
+- [ ] Créer un chantier, son planning, une situation de travaux.
+- [ ] Ouvrir l'Agenda, ajouter une échéance administrative avec rappel.
+- [ ] Faire répondre le comptable à Q1, Q2, Q8, Q9.
+- [ ] **Validé** → fusion des PR (plateforme #5 puis #6 ; modules : Tiers #3 puis #4).
 
 ### Socle 1.3 + Tiers 1.2 — 2e bloc de remarques (13 points) · livré le 21/11/2026 · 👀 en revue
 

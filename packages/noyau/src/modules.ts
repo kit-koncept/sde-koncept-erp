@@ -58,6 +58,24 @@ export type PropsPageModule = {
   params: Record<string, string>;
   searchParams: Record<string, string | undefined>;
   session: SessionUtilisateur;
+  /**
+   * Sections apportées par d'autres modules à une fiche de ce module
+   * (ex. documents de vente sur la fiche client). Renvoie null s'il n'y en a pas.
+   */
+  sections?: (cible: string, id: string) => ReactNode;
+};
+
+/**
+ * Section qu'un module ajoute sur la fiche d'un autre module (sans dépendance inverse).
+ * Ex. Ventes ajoute « Documents de vente » sur la fiche client du module Tiers (cible "tiers.fiche").
+ */
+export type SectionFiche = {
+  id: string;
+  cible: string;
+  titre: string;
+  permission: Permission;
+  ordre?: number;
+  Composant: (props: { id: string; session: SessionUtilisateur }) => ReactNode | Promise<ReactNode>;
 };
 
 export type RouteModule = {
@@ -96,7 +114,7 @@ export type Indicateur = {
   Composant: (props: { periode: Periode; session: SessionUtilisateur }) => ReactNode | Promise<ReactNode>;
 };
 
-export type ModuleDef = ManifesteModule & { routes: RouteModule[]; api?: RouteApi[]; indicateurs?: Indicateur[] };
+export type ModuleDef = ManifesteModule & { routes: RouteModule[]; api?: RouteApi[]; indicateurs?: Indicateur[]; sections?: SectionFiche[] };
 
 /**
  * Trouve la route correspondant aux segments d'URL.

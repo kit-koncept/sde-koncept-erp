@@ -2,7 +2,7 @@
 
 - Langue : code métier, interface, commits et documentation en **français**.
 - Architecture : lire `docs/ARCHITECTURE.md`. Ce dépôt = plateforme + noyau
-  (`packages/noyau`) + socle. **Chaque module métier = un dépôt `sde-module-<id>`**
+  (`packages/noyau`) + socle. **Chaque module métier = une branche `module/<id>` du dépôt `kit-koncept/kit-koncept`** (Tiers : dépôt `sde-module-tiers`)
   monté en sous-module dans `modules/<id>`. Ne jamais coder un module métier dans `src/`.
 - Méthode : un module à la fois. Ne jamais commencer un module tant que le
   précédent n'est pas marqué ✅ dans `SUIVI.md`.

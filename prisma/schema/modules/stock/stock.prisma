@@ -1,0 +1,150 @@
+// COPIE de modules/stock/prisma/stock.prisma — générée par `npm run modules:sync`.
+// Modifier le fichier d'origine dans le dépôt du module, pas celui-ci.
+
+// =============================================================================
+// MODULE 3 — STOCK
+// Dépôts, mouvements (entrées, sorties, transferts, ajustements d'inventaire),
+// valorisation au coût moyen unitaire pondéré (CMUP), inventaires.
+// Les articles sont ceux du module Produits (référencés par leur identifiant).
+// =============================================================================
+
+enum StockTypeDepot {
+  MAGASIN
+  CHANTIER
+  VEHICULE
+}
+
+enum StockTypeMouvement {
+  ENTREE
+  SORTIE
+  TRANSFERT_SORTIE
+  TRANSFERT_ENTREE
+  AJUSTEMENT
+}
+
+/// Origine d'un mouvement : saisie manuelle ou document d'un autre module
+enum StockOrigine {
+  MANUEL
+  ACHAT // réception fournisseur (module Achats)
+  VENTE // bon de livraison client (module Ventes)
+  CHANTIER // consommation sur chantier (module Chantiers BTP)
+  RETOUR
+  INVENTAIRE
+  TRANSFERT
+}
+
+model StockDepot {
+  id            Int             @id @default(autoincrement())
+  code          String          @unique
+  nom           String
+  type          StockTypeDepot  @default(MAGASIN)
+  adresse       String?
+  responsableId String?         @map("responsable_id")
+  parDefaut     Boolean         @default(false) @map("par_defaut")
+  actif         Boolean         @default(true)
+  creeLe        DateTime        @default(now()) @map("cree_le")
+  situations    StockSituation[]
+  mouvements    StockMouvement[]
+  inventaires   StockInventaire[]
+
+  @@map("stock_depots")
+}
+
+/// Quantité en stock d'un article dans un dépôt (tenue à jour à chaque mouvement)
+model StockSituation {
+  articleId Int        @map("article_id")
+  depotId   Int        @map("depot_id")
+  depot     StockDepot @relation(fields: [depotId], references: [id], onDelete: Restrict)
+  quantite  Decimal    @default(0) @db.Decimal(14, 3)
+  modifieLe DateTime   @updatedAt @map("modifie_le")
+
+  @@id([articleId, depotId])
+  @@index([depotId])
+  @@map("stock_situations")
+}
+
+/// Valorisation d'un article, tous dépôts confondus (coût moyen unitaire pondéré)
+model StockValorisation {
+  articleId Int      @id @map("article_id")
+  quantite  Decimal  @default(0) @db.Decimal(14, 3)
+  cmup      Decimal  @default(0) @db.Decimal(16, 4)
+  modifieLe DateTime @updatedAt @map("modifie_le")
+
+  @@map("stock_valorisations")
+}
+
+model StockMouvement {
+  id            Int                @id @default(autoincrement())
+  numero        String             @unique
+  date          DateTime
+  type          StockTypeMouvement
+  origine       StockOrigine       @default(MANUEL)
+  articleId     Int                @map("article_id")
+  depotId       Int                @map("depot_id")
+  depot         StockDepot         @relation(fields: [depotId], references: [id], onDelete: Restrict)
+  /// Quantité signée : positive = entrée dans le dépôt, négative = sortie
+  quantite      Decimal            @db.Decimal(14, 3)
+  /// Coût unitaire retenu (prix d'achat pour une entrée, CMUP pour une sortie)
+  coutUnitaire  Decimal            @map("cout_unitaire") @db.Decimal(16, 4)
+  /// Valeur signée du mouvement, FCFA
+  valeur        Decimal            @db.Decimal(14, 0)
+  /// Stock total de l'article et CMUP après le mouvement
+  stockApres    Decimal            @map("stock_apres") @db.Decimal(14, 3)
+  cmupApres     Decimal            @map("cmup_apres") @db.Decimal(16, 4)
+  /// Document lié : module, identifiant et numéro (ex. ventes / 12 / BL-2026-0004)
+  documentModule String?           @map("document_module")
+  documentId    Int?               @map("document_id")
+  documentRef   String?            @map("document_ref")
+  /// Tiers lié (fournisseur, client) et chantier éventuel
+  tiersId       Int?               @map("tiers_id")
+  chantierId    Int?               @map("chantier_id")
+  /// Les deux moitiés d'un transfert partagent ce code
+  lot           String?
+  motif         String?
+  parId         String?            @map("par_id")
+  creeLe        DateTime           @default(now()) @map("cree_le")
+
+  @@index([articleId, date])
+  @@index([depotId, date])
+  @@index([date])
+  @@index([documentModule, documentId])
+  @@map("stock_mouvements")
+}
+
+enum StockStatutInventaire {
+  EN_COURS
+  VALIDE
+  ANNULE
+}
+
+model StockInventaire {
+  id        Int                   @id @default(autoincrement())
+  numero    String                @unique
+  date      DateTime
+  depotId   Int                   @map("depot_id")
+  depot     StockDepot            @relation(fields: [depotId], references: [id], onDelete: Restrict)
+  statut    StockStatutInventaire @default(EN_COURS)
+  notes     String?
+  creeParId String?               @map("cree_par_id")
+  valideLe  DateTime?             @map("valide_le")
+  valideParId String?             @map("valide_par_id")
+  creeLe    DateTime              @default(now()) @map("cree_le")
+  lignes    StockInventaireLigne[]
+
+  @@map("stock_inventaires")
+}
+
+model StockInventaireLigne {
+  id            Int             @id @default(autoincrement())
+  inventaireId  Int             @map("inventaire_id")
+  inventaire    StockInventaire @relation(fields: [inventaireId], references: [id], onDelete: Cascade)
+  articleId     Int             @map("article_id")
+  /// Quantité en stock d'après le logiciel au moment de l'inventaire
+  theorique     Decimal         @db.Decimal(14, 3)
+  /// Quantité comptée (vide = pas encore comptée)
+  comptee       Decimal?        @db.Decimal(14, 3)
+  commentaire   String?
+
+  @@unique([inventaireId, articleId])
+  @@map("stock_inventaires_lignes")
+}

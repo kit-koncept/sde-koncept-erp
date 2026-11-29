@@ -1,0 +1,173 @@
+// COPIE de modules/ventes/prisma/ventes.prisma — générée par `npm run modules:sync`.
+// Modifier le fichier d'origine dans le dépôt du module, pas celui-ci.
+
+// =============================================================================
+// MODULE 4 — VENTES
+// Chaîne commerciale : devis → commande → facture d'acompte → bon de livraison
+// → facture → avoir ; règlements (encaissements) ; historique de chaque document.
+// Le client est une fiche du module Tiers, les articles viennent de Produits,
+// les livraisons sortent du Stock : tous référencés par identifiant.
+// =============================================================================
+
+enum VentesTypeDocument {
+  DEVIS
+  COMMANDE
+  ACOMPTE // facture d'acompte
+  LIVRAISON // bon de livraison
+  FACTURE
+  AVOIR
+}
+
+enum VentesStatut {
+  BROUILLON // modifiable, sans numéro définitif
+  EMIS // validé et numéroté (envoyé au client)
+  ACCEPTE // devis accepté par le client
+  REFUSE // devis refusé
+  ANNULE
+}
+
+model VentesDocument {
+  id                   Int                @id @default(autoincrement())
+  type                 VentesTypeDocument
+  /// Numéro attribué à l'émission (null tant que le document est en brouillon)
+  numero               String?            @unique
+  statut               VentesStatut       @default(BROUILLON)
+  /// Fiche client (module Tiers)
+  clientId             Int                @map("client_id")
+  /// Coordonnées du client figées à l'émission (nom, adresse, NIF…)
+  clientNom            String             @map("client_nom")
+  clientAdresse        String?            @map("client_adresse")
+  clientNif            String?            @map("client_nif")
+  contact              String?
+  date                 DateTime
+  /// Devis : date limite de validité ; facture / acompte : date d'échéance
+  dateValidite         DateTime?          @map("date_validite")
+  dateEcheance         DateTime?          @map("date_echeance")
+  dateLivraisonPrevue  DateTime?          @map("date_livraison_prevue")
+  objet                String?
+  /// Référence du client (n° de bon de commande, marché…)
+  referenceClient      String?            @map("reference_client")
+  lieuLivraison        String?            @map("lieu_livraison")
+  commercialId         String?            @map("commercial_id")
+  /// Chantier (module Chantiers BTP), facultatif
+  chantierId           Int?               @map("chantier_id")
+  /// Document d'origine (ex. la commande d'une facture)
+  origineId            Int?               @map("origine_id")
+  origine              VentesDocument?    @relation("chaine", fields: [origineId], references: [id], onDelete: SetNull)
+  suites               VentesDocument[]   @relation("chaine")
+  /// Bon de livraison : dépôt de sortie
+  depotId              Int?               @map("depot_id")
+  conditionsPaiement   String?            @map("conditions_paiement")
+  delaiExecution       String?            @map("delai_execution")
+  mentions             String?
+  notesInternes        String?            @map("notes_internes")
+  remiseGlobalePourcent Decimal           @default(0) @map("remise_globale_pourcent") @db.Decimal(5, 2)
+  // Totaux (calculés à chaque enregistrement, figés à l'émission)
+  totalBrutHT          Decimal            @default(0) @map("total_brut_ht") @db.Decimal(14, 0)
+  remiseGlobale        Decimal            @default(0) @map("remise_globale") @db.Decimal(14, 0)
+  totalFournituresHT   Decimal            @default(0) @map("total_fournitures_ht") @db.Decimal(14, 0)
+  totalPrestationsHT   Decimal            @default(0) @map("total_prestations_ht") @db.Decimal(14, 0)
+  totalHT              Decimal            @default(0) @map("total_ht") @db.Decimal(14, 0)
+  /// Détail des taxes appliquées (code, libellé, taux, assiette, sens, base, montant)
+  taxes                Json               @default("[]")
+  totalTaxes           Decimal            @default(0) @map("total_taxes") @db.Decimal(14, 0)
+  totalRetenues        Decimal            @default(0) @map("total_retenues") @db.Decimal(14, 0)
+  totalTTC             Decimal            @default(0) @map("total_ttc") @db.Decimal(14, 0)
+  netAPayer            Decimal            @default(0) @map("net_a_payer") @db.Decimal(14, 0)
+  /// Facture : acomptes déjà facturés déduits du net à payer
+  acomptesDeduits      Decimal            @default(0) @map("acomptes_deduits") @db.Decimal(14, 0)
+  /// Coût de revient des lignes (pour les marges)
+  coutTotal            Decimal            @default(0) @map("cout_total") @db.Decimal(14, 0)
+  creeParId            String?            @map("cree_par_id")
+  emisLe               DateTime?          @map("emis_le")
+  emisParId            String?            @map("emis_par_id")
+  envoyeLe             DateTime?          @map("envoye_le")
+  annuleLe             DateTime?          @map("annule_le")
+  motifAnnulation      String?            @map("motif_annulation")
+  creeLe               DateTime           @default(now()) @map("cree_le")
+  modifieLe            DateTime           @updatedAt @map("modifie_le")
+  lignes               VentesLigne[]
+  reglements           VentesReglement[]
+  historique           VentesHistorique[]
+  imputations          VentesImputation[] @relation("facture")
+  imputeSur            VentesImputation[] @relation("acompte")
+
+  @@index([type, date])
+  @@index([clientId, date])
+  @@index([statut])
+  @@index([origineId])
+  @@index([commercialId])
+  @@map("ventes_documents")
+}
+
+model VentesLigne {
+  id             Int            @id @default(autoincrement())
+  documentId     Int            @map("document_id")
+  document       VentesDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  ordre          Int
+  articleId      Int?           @map("article_id")
+  reference      String?
+  designation    String
+  /// FOURNITURE ou PRESTATION (détermine l'assiette des taxes)
+  nature         String         @default("FOURNITURE")
+  unite          String?
+  quantite       Decimal        @default(0) @db.Decimal(14, 3)
+  prixUnitaireHT Decimal        @default(0) @map("prix_unitaire_ht") @db.Decimal(14, 0)
+  remisePourcent Decimal        @default(0) @map("remise_pourcent") @db.Decimal(5, 2)
+  montantHT      Decimal        @default(0) @map("montant_ht") @db.Decimal(14, 0)
+  coutUnitaire   Decimal?       @map("cout_unitaire") @db.Decimal(14, 0)
+  titre          Boolean        @default(false)
+  /// Ligne de la commande dont celle-ci est issue (suivi livré / facturé)
+  ligneOrigineId Int?           @map("ligne_origine_id")
+
+  @@index([documentId, ordre])
+  @@index([ligneOrigineId])
+  @@index([articleId])
+  @@map("ventes_lignes")
+}
+
+/// Encaissement d'une facture ou d'une facture d'acompte (ou remboursement d'un avoir)
+model VentesReglement {
+  id         Int            @id @default(autoincrement())
+  documentId Int            @map("document_id")
+  document   VentesDocument @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  date       DateTime
+  montant    Decimal        @db.Decimal(14, 0)
+  mode       String
+  /// Compte de trésorerie (socle) qui reçoit l'argent
+  compteId   Int?           @map("compte_id")
+  reference  String?
+  notes      String?
+  parId      String?        @map("par_id")
+  creeLe     DateTime       @default(now()) @map("cree_le")
+
+  @@index([date])
+  @@index([documentId])
+  @@map("ventes_reglements")
+}
+
+/// Facture d'acompte déduite d'une facture
+model VentesImputation {
+  factureId Int            @map("facture_id")
+  facture   VentesDocument @relation("facture", fields: [factureId], references: [id], onDelete: Cascade)
+  acompteId Int            @map("acompte_id")
+  acompte   VentesDocument @relation("acompte", fields: [acompteId], references: [id], onDelete: Restrict)
+  montant   Decimal        @db.Decimal(14, 0)
+
+  @@id([factureId, acompteId])
+  @@map("ventes_imputations")
+}
+
+/// Historique d'un document : création, modifications, émission, envoi, règlements, relances…
+model VentesHistorique {
+  id         Int            @id @default(autoincrement())
+  documentId Int            @map("document_id")
+  document   VentesDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  date       DateTime       @default(now())
+  action     String
+  details    String?
+  parId      String?        @map("par_id")
+
+  @@index([documentId, date])
+  @@map("ventes_historique")
+}

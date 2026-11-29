@@ -1,0 +1,137 @@
+// COPIE de modules/achats/prisma/achats.prisma — générée par `npm run modules:sync`.
+// Modifier le fichier d'origine dans le dépôt du module, pas celui-ci.
+
+// =============================================================================
+// MODULE 5 — ACHATS
+// Commandes fournisseurs → réceptions (entrées en stock) → factures fournisseurs
+// → avoirs ; paiements ; dettes fournisseurs. Le fournisseur (ou prestataire)
+// est une fiche du module Tiers ; les articles viennent de Produits.
+// =============================================================================
+
+enum AchatsTypeDocument {
+  COMMANDE // bon de commande fournisseur
+  RECEPTION // bon de réception (entrée en stock)
+  FACTURE // facture fournisseur
+  AVOIR // avoir fournisseur
+}
+
+enum AchatsStatut {
+  BROUILLON
+  EMIS // commande envoyée, réception validée, facture enregistrée
+  ANNULE
+}
+
+model AchatsDocument {
+  id                   Int                @id @default(autoincrement())
+  type                 AchatsTypeDocument
+  numero               String?            @unique
+  statut               AchatsStatut       @default(BROUILLON)
+  /// Fiche fournisseur ou prestataire (module Tiers)
+  fournisseurId        Int                @map("fournisseur_id")
+  fournisseurNom       String             @map("fournisseur_nom")
+  /// Numéro de la facture / du bon chez le fournisseur
+  referenceFournisseur String?            @map("reference_fournisseur")
+  date                 DateTime
+  dateEcheance         DateTime?          @map("date_echeance")
+  dateLivraisonPrevue  DateTime?          @map("date_livraison_prevue")
+  objet                String?
+  lieuLivraison        String?            @map("lieu_livraison")
+  acheteurId           String?            @map("acheteur_id")
+  /// Chantier (module Chantiers BTP) auquel l'achat est affecté
+  chantierId           Int?               @map("chantier_id")
+  origineId            Int?               @map("origine_id")
+  origine              AchatsDocument?    @relation("chaine", fields: [origineId], references: [id], onDelete: SetNull)
+  suites               AchatsDocument[]   @relation("chaine")
+  /// Réception : dépôt d'entrée
+  depotId              Int?               @map("depot_id")
+  /// Codes des taxes appliquées par le fournisseur (ex. ["TVA","CSS"])
+  taxesAppliquees      Json               @default("[]") @map("taxes_appliquees")
+  conditions           String?
+  notesInternes        String?            @map("notes_internes")
+  remiseGlobalePourcent Decimal           @default(0) @map("remise_globale_pourcent") @db.Decimal(5, 2)
+  totalBrutHT          Decimal            @default(0) @map("total_brut_ht") @db.Decimal(14, 0)
+  remiseGlobale        Decimal            @default(0) @map("remise_globale") @db.Decimal(14, 0)
+  totalFournituresHT   Decimal            @default(0) @map("total_fournitures_ht") @db.Decimal(14, 0)
+  totalPrestationsHT   Decimal            @default(0) @map("total_prestations_ht") @db.Decimal(14, 0)
+  totalHT              Decimal            @default(0) @map("total_ht") @db.Decimal(14, 0)
+  taxes                Json               @default("[]")
+  totalTaxes           Decimal            @default(0) @map("total_taxes") @db.Decimal(14, 0)
+  totalRetenues        Decimal            @default(0) @map("total_retenues") @db.Decimal(14, 0)
+  totalTTC             Decimal            @default(0) @map("total_ttc") @db.Decimal(14, 0)
+  netAPayer            Decimal            @default(0) @map("net_a_payer") @db.Decimal(14, 0)
+  /// Pièce jointe (scan de la facture fournisseur, bon signé…)
+  fichierNom           String?            @map("fichier_nom")
+  fichierType          String?            @map("fichier_type")
+  fichier              Bytes?
+  creeParId            String?            @map("cree_par_id")
+  emisLe               DateTime?          @map("emis_le")
+  emisParId            String?            @map("emis_par_id")
+  annuleLe             DateTime?          @map("annule_le")
+  motifAnnulation      String?            @map("motif_annulation")
+  creeLe               DateTime           @default(now()) @map("cree_le")
+  modifieLe            DateTime           @updatedAt @map("modifie_le")
+  lignes               AchatsLigne[]
+  paiements            AchatsPaiement[]
+  historique           AchatsHistorique[]
+
+  @@index([type, date])
+  @@index([fournisseurId, date])
+  @@index([statut])
+  @@index([origineId])
+  @@index([chantierId])
+  @@map("achats_documents")
+}
+
+model AchatsLigne {
+  id             Int            @id @default(autoincrement())
+  documentId     Int            @map("document_id")
+  document       AchatsDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  ordre          Int
+  articleId      Int?           @map("article_id")
+  reference      String?
+  designation    String
+  nature         String         @default("FOURNITURE")
+  unite          String?
+  quantite       Decimal        @default(0) @db.Decimal(14, 3)
+  prixUnitaireHT Decimal        @default(0) @map("prix_unitaire_ht") @db.Decimal(14, 0)
+  remisePourcent Decimal        @default(0) @map("remise_pourcent") @db.Decimal(5, 2)
+  montantHT      Decimal        @default(0) @map("montant_ht") @db.Decimal(14, 0)
+  titre          Boolean        @default(false)
+  /// Ligne de la commande d'origine (suivi reçu / facturé)
+  ligneOrigineId Int?           @map("ligne_origine_id")
+
+  @@index([documentId, ordre])
+  @@index([ligneOrigineId])
+  @@map("achats_lignes")
+}
+
+model AchatsPaiement {
+  id         Int            @id @default(autoincrement())
+  documentId Int            @map("document_id")
+  document   AchatsDocument @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  date       DateTime
+  montant    Decimal        @db.Decimal(14, 0)
+  mode       String
+  compteId   Int?           @map("compte_id")
+  reference  String?
+  notes      String?
+  parId      String?        @map("par_id")
+  creeLe     DateTime       @default(now()) @map("cree_le")
+
+  @@index([date])
+  @@index([documentId])
+  @@map("achats_paiements")
+}
+
+model AchatsHistorique {
+  id         Int            @id @default(autoincrement())
+  documentId Int            @map("document_id")
+  document   AchatsDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  date       DateTime       @default(now())
+  action     String
+  details    String?
+  parId      String?        @map("par_id")
+
+  @@index([documentId, date])
+  @@map("achats_historique")
+}

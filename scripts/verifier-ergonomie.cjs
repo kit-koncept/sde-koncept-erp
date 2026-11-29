@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- script Node autonome (Playwright), hors application */
 // Vérification d'ergonomie : parcourt toutes les pages du menu (et les formulaires de création)
 // sur trois tailles d'écran et signale tout ce qui déborde (barre de défilement dans le menu,
 // tableau plus large que sa carte, page plus large que l'écran).

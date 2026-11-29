@@ -32,11 +32,23 @@ export function SelecteurPeriode({
   const suivante = decalerPeriode(periode, 1);
   const finIncluse = new Date(periode.fin.getTime() - 86_400_000);
   const ongletClasse = (actif: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm font-semibold transition ${actif ? "bg-primary text-white" : "text-foreground/65 hover:bg-muted"}`;
+    `rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${actif ? "bg-primary !text-white" : "text-foreground/65 hover:bg-muted"}`;
 
   return (
-    <div className="mb-6 rounded-[26px] border border-white bg-card p-4 shadow-[0_1px_2px_rgba(38,35,58,0.04),0_10px_30px_-18px_rgba(38,35,58,0.18)]">
-      <nav aria-label="Type de période" className="flex flex-wrap gap-1">
+    <div className="mb-6 flex flex-wrap items-center gap-2">
+      {/* Navigation : ◀ Novembre 2026 ▶ */}
+      <div className="flex items-center gap-1 rounded-full bg-white p-1 shadow-sm">
+        <Link href={lien(base, parametresPeriode(precedente))} className="flex h-8 w-8 items-center justify-center rounded-full text-foreground/70 hover:bg-muted" aria-label="Période précédente">
+          ‹
+        </Link>
+        <span className="min-w-36 px-2 text-center text-sm font-bold text-foreground">{periode.libelle}</span>
+        <Link href={lien(base, parametresPeriode(suivante))} className="flex h-8 w-8 items-center justify-center rounded-full text-foreground/70 hover:bg-muted" aria-label="Période suivante">
+          ›
+        </Link>
+      </div>
+
+      {/* Type de période */}
+      <nav aria-label="Type de période" className="flex flex-wrap gap-0.5 rounded-full bg-white p-1 shadow-sm">
         {TYPES_PERIODE.filter((t) => t !== "personnalisee").map((t) => (
           <Link key={t} href={lien(base, { periode: t, ref: periode.reference })} className={ongletClasse(periode.type === t)}>
             {LIBELLES_TYPE_PERIODE[t]}
@@ -44,40 +56,33 @@ export function SelecteurPeriode({
         ))}
       </nav>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href={lien(base, parametresPeriode(precedente))} className="rounded-lg border border-slate-300 px-2.5 py-1 text-sm hover:bg-slate-50" aria-label="Période précédente">
-            ◀
-          </Link>
-          <span className="min-w-0 flex-1 text-center font-medium text-slate-900 sm:min-w-48 sm:flex-none">{periode.libelle}</span>
-          <Link href={lien(base, parametresPeriode(suivante))} className="rounded-lg border border-slate-300 px-2.5 py-1 text-sm hover:bg-slate-50" aria-label="Période suivante">
-            ▶
-          </Link>
-          {periode.type !== "personnalisee" && (
-            <Link href={lien(base, parametresPeriode(calculerPeriode(periode.type, new Date())))} className="ml-1 text-sm text-amber-700 hover:underline">
-              Aujourd&apos;hui
-            </Link>
-          )}
-        </div>
+      {periode.type !== "personnalisee" && (
+        <Link href={lien(base, parametresPeriode(calculerPeriode(periode.type, new Date())))} className="rounded-full px-3 py-1.5 text-sm font-semibold text-accent-foreground hover:bg-white">
+          Aujourd&apos;hui
+        </Link>
+      )}
 
-        <form method="get" action={base} className="flex flex-wrap items-end gap-2 text-sm">
+      {/* Dates libres : repliées par défaut */}
+      <details className="group relative" open={periode.type === "personnalisee"}>
+        <summary className={`${ongletClasse(periode.type === "personnalisee")} cursor-pointer list-none bg-white shadow-sm [&::-webkit-details-marker]:hidden`}>Dates libres</summary>
+        <form method="get" action={base} className="mt-2 flex flex-wrap items-end gap-2 rounded-2xl bg-white p-3 text-sm shadow-sm sm:absolute sm:left-0 sm:z-20 sm:w-max">
           <input type="hidden" name="periode" value="personnalisee" />
           {Object.entries(garder).map(([k, v]) => (
             <input key={k} type="hidden" name={k} value={v} />
           ))}
-          <label className="text-slate-600">
+          <label className="text-muted-foreground">
             Du
-            <input type="date" name="du" defaultValue={dateIso(periode.debut)} required className="ml-1 rounded-lg border border-slate-300 px-2 py-1" />
+            <input type="date" name="du" defaultValue={dateIso(periode.debut)} required className="ml-1 rounded-xl border border-border px-2 py-1 text-foreground" />
           </label>
-          <label className="text-slate-600">
+          <label className="text-muted-foreground">
             au
-            <input type="date" name="au" defaultValue={dateIso(finIncluse)} required className="ml-1 rounded-lg border border-slate-300 px-2 py-1" />
+            <input type="date" name="au" defaultValue={dateIso(finIncluse)} required className="ml-1 rounded-xl border border-border px-2 py-1 text-foreground" />
           </label>
-          <button type="submit" className={ongletClasse(periode.type === "personnalisee")}>
-            Dates libres
+          <button type="submit" className="rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-white">
+            Afficher
           </button>
         </form>
-      </div>
+      </details>
     </div>
   );
 }

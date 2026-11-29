@@ -1,6 +1,6 @@
 {
   "name": "@sdek/noyau",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "description": "Noyau commun de la plateforme SDE Koncept : base de données, sécurité, droits, taxes, numérotation, journal, interface.",
   "exports": {

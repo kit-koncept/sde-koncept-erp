@@ -19,7 +19,7 @@ Légende des statuts :
 
 | # | Module | Dépôt | Statut | Version | PR | Livré le | Validé le | Validé par |
 |---|--------|-------|--------|---------|----|----------|-----------|------------|
-| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.5.1 fusionné (à valider à l'usage) | 1.5.1 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) · [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 (1.4) | Davy |
+| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.6 fusionné (à valider à l'usage) | 1.6.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) · [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 (1.4) | Davy |
 | 1 | Tiers : prospects, clients, fournisseurs, prestataires, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ✅ 1.3 validé | 1.3.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · [#2](https://github.com/kit-koncept/sde-module-tiers/pull/2) · [#3](https://github.com/kit-koncept/sde-module-tiers/pull/3) · [#4](https://github.com/kit-koncept/sde-module-tiers/pull/4) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) | 23/11/2026 | 29/11/2026 (1.3) | Davy |
 | 2 | Produits & tarifs (achat / vente, nomenclatures) | [`module/produits`](https://github.com/kit-koncept/kit-koncept/tree/module/produits) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
 | 3 | Stock (mouvements, valeur, rotation) | [`module/stock`](https://github.com/kit-koncept/kit-koncept/tree/module/stock) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
@@ -96,6 +96,28 @@ Remarques de la direction (12/11/2026), à respecter dans les modules concernés
 ---
 
 ## Journal des livraisons
+
+### Socle 1.6 — ergonomie simplifiée dans toute l'application · livré et fusionné le 29/11/2026 · à valider à l'usage
+Remarques de Davy : menus pas optimisés, pas de tableau de bord général visible, affichages peu ergonomiques, impossible d'ajouter des produits en stock ; « ça vaut pour toute l'app ».
+Méthode : revue des 75 pages de l'application (captures), corrections communes appliquées partout.
+
+| Problème | Correction |
+|---|---|
+| Rail d'icônes + panneau presque vide (2 modules) | **Un seul menu** à gauche : titres d'espace (Pilotage, Commercial, Chantiers, Achats & stock, Finance, Administration) et modules dessous |
+| Noms techniques | Noms courts : Clients & contacts, Catalogue, Dépenses & paie, Chantiers, Analyses… |
+| Pas de tableau de bord général | « Tableau de bord » en tête du menu = l'accueil ; les tableaux thématiques sont dans « Analyses » |
+| Actions rangées dans les onglets (Nouveau mouvement, Nouvel événement, Nouveau chantier, Nouvelle dépense) | Retirées des onglets : ce sont des boutons dans les pages |
+| Onglets coupés (Ventes) | Les onglets passent à la ligne |
+| Grand bloc de période en haut de chaque liste | Barre compacte sur une ligne ; « Dates libres » replié |
+| Noms, emails, montants coupés sur plusieurs lignes dans les tableaux | Plus de retour à la ligne dans les cellules |
+| Stock : 8 lignes vides, « CMUP », impossible d'ajouter un produit | Lignes ajoutées une à une avec recherche, **création d'un article directement depuis l'entrée**, toutes les fournitures proposées, libellés clairs ; boutons « + Entrée en stock » / « Sortie / transfert » |
+| Lignes de devis / factures serrées (« Fo », deux champs pour la désignation) | Un seul champ (catalogue ou texte libre), Fourniture / Prestation en bouton, cartes sur téléphone, total TTC mis en avant |
+| Avertissement « hydration » dans la console (extension du navigateur) | Neutralisé |
+| Onglet mis en avant à tort sur les formulaires | Corrigé |
+
+Modules : Produits 1.1.0, Stock 1.1.0, Agenda 1.1.2, Chantiers 1.1.1, Frais 1.1.1.
+
+**Vérifications** : 166 tests, typecheck, lint, compilation ✅ · navigateur ordinateur et téléphone : entrée en stock avec un article existant + un article créé (« Brique creuse », retrouvé en stock et au catalogue), devis avec ligne catalogue + ligne libre « Prestation », listes, menus ✅
 
 ### Socle 1.5.1 — navigation sans doublons · livré et fusionné le 29/11/2026 · à valider à l'usage
 Remarque de Davy : la même liste apparaissait jusqu'à trois fois (panneau, onglets du haut, boutons dans la page).

@@ -7,7 +7,7 @@ export const manifesteSocle: ManifesteModule = {
   numero: 0,
   nom: "Administration",
   description: "Société, utilisateurs, droits, taxes, numérotation, comptes de trésorerie, journal, tableaux de bord.",
-  version: "1.5.0",
+  version: "1.5.1",
   permissions: [
     { code: "tableau_de_bord.voir", libelle: "Accéder à la page d'accueil", rolesParDefaut: ["DIRECTION", "COMMERCIAL", "COMPTABLE", "SECRETARIAT", "TECHNIQUE", "CHEF_CHANTIER", "LECTURE"] },
     // Un droit par tableau de bord (DG et administrateur : tous d'office)

@@ -1,11 +1,109 @@
 @import "tailwindcss";
 
+/* Thème (jetons shadcn/ui) : fond sauge / crème, cadre arrondi, encre sombre, lavande et vert citron. */
 :root {
   color-scheme: light;
+  --radius: 1.25rem;
+  --background: #eef0e8;
+  --cadre: #f6f7f2;
+  --foreground: #1f1d2e;
+  --card: #ffffff;
+  --card-foreground: #1f1d2e;
+  --popover: #ffffff;
+  --popover-foreground: #1f1d2e;
+  --primary: #26233a;
+  --primary-strong: #4b4896;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f2ec;
+  --secondary-foreground: #1f1d2e;
+  --muted: #f2f3ed;
+  --muted-foreground: #6f7280;
+  --accent: #ecebfa;
+  --accent-foreground: #3d3a80;
+  --citron: #d3f26a;
+  --lavande: #9896d6;
+  --destructive: #e5484d;
+  --border: #e6e8df;
+  --input: #dfe1d8;
+  --ring: #9896d6;
+  --chart-1: #26233a;
+  --chart-2: #9896d6;
+  --chart-3: #c5e85a;
+  --chart-4: #a8b49a;
+  --chart-5: #7fb7e8;
+}
+
+@theme inline {
+  --font-sans: "Urbanist Variable", "Segoe UI", system-ui, sans-serif;
+  --color-cadre: var(--cadre);
+  --color-citron: var(--citron);
+  --color-lavande: var(--lavande);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+/* Les pages des modules utilisent la palette « amber » pour l'accent : elle est remappée
+   sur l'encre / lavande du thème, ce qui harmonise toute l'application sans toucher aux modules. */
+@theme {
+  --color-amber-50: #f3f2fc;
+  --color-amber-100: #e8e7f8;
+  --color-amber-200: #d4d2f1;
+  --color-amber-300: #b9b7e6;
+  --color-amber-400: #9896d6;
+  --color-amber-500: #7c79c6;
+  --color-amber-600: #26233a;
+  --color-amber-700: #4b4896;
+  --color-amber-800: #3d3a80;
+  --color-amber-900: #2b2960;
 }
 
 body {
-  background: #f8fafc;
-  color: #0f172a;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 0% 0%, #e6e6f6 0%, transparent 60%),
+    radial-gradient(900px 600px at 100% 100%, #e3ecd6 0%, transparent 55%),
+    var(--background);
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+
+/* Chiffres alignés dans les tableaux et les montants */
+td,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fond pointillé discret des tuiles (inspiration bento) */
+.motif-points {
+  background-image: radial-gradient(rgba(38, 35, 58, 0.10) 1.2px, transparent 1.2px);
+  background-size: 14px 14px;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
 }

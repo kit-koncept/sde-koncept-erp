@@ -111,3 +111,19 @@ describe("fichiers", () => {
     expect(f && typeof f === "object" && f.nom).toBe("re_çu.pdf");
   });
 });
+
+import { formatCompact, variation } from "../money";
+
+describe("montants compacts et variations (tableaux de bord)", () => {
+  it("format compact", () => {
+    expect(formatCompact(1_250_000)).toBe("1,3 M");
+    expect(formatCompact(45_000)).toBe("45 k");
+    expect(formatCompact(-2_500_000_000)).toBe("-2,5 Md");
+    expect(formatCompact(800)).toBe("800");
+  });
+  it("variation en %", () => {
+    expect(variation(110, 100)).toBe(10);
+    expect(variation(75, 100)).toBe(-25);
+    expect(variation(5, 0)).toBeNull();
+  });
+});

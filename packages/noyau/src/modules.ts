@@ -103,7 +103,8 @@ export type RouteApi = {
 export type Indicateur = {
   /** Identifiant unique dans le module. */
   id: string;
-  tableau: IdTableauDeBord;
+  /** Tableau de bord visé ; "accueil" = tableau de bord de la page d'accueil (grille bento). */
+  tableau: IdTableauDeBord | "accueil";
   titre: string;
   /** Droit nécessaire en plus de l'accès au tableau (ex. "tiers.voir"). */
   permission: Permission;
@@ -111,6 +112,10 @@ export type Indicateur = {
   largeur?: 1 | 2 | 3;
   /** Ordre d'affichage dans le tableau (petit = en haut). */
   ordre?: number;
+  /** Grille bento (accueil) : nombre de colonnes sur 12 occupées sur grand écran. */
+  colonnes?: 3 | 4 | 5 | 6 | 7 | 8 | 9 | 12;
+  /** Le composant dessine lui-même sa carte (tuile KPI, carte sombre…) : pas de cadre ajouté. */
+  nu?: boolean;
   Composant: (props: { periode: Periode; session: SessionUtilisateur }) => ReactNode | Promise<ReactNode>;
 };
 

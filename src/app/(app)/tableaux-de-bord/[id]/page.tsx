@@ -38,7 +38,7 @@ export default async function PageTableauDeBord({
           autres.length > 0 ? (
             <nav className="flex flex-wrap gap-2 text-sm">
               {autres.map((t) => (
-                <Link key={t.id} href={`/tableaux-de-bord/${t.id}`} className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-slate-700 hover:bg-slate-50">
+                <Link key={t.id} href={`/tableaux-de-bord/${t.id}`} className="rounded-full bg-white px-4 py-1.5 font-semibold text-foreground/75 shadow-sm hover:text-foreground">
                   {t.titre}
                 </Link>
               ))}
@@ -49,7 +49,7 @@ export default async function PageTableauDeBord({
       <SelecteurPeriode periode={periode} base={`/tableaux-de-bord/${tableau.id}`} />
 
       {indicateurs.length > 0 ? (
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-3">
           {indicateurs.map(({ Composant, ...i }) => (
             <Carte key={`${i.module}.${i.id}`} titre={i.titre} className={LARGEUR[i.largeur ?? 1]}>
               <Composant periode={periode} session={session} />

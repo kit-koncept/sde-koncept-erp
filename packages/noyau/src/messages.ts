@@ -2,6 +2,7 @@
 const MESSAGES: Record<string, string> = {
   "messagerie-enregistree": "Boîte d'envoi enregistrée. Envoyez un test pour vérifier.",
   "test-envoye": "Message de test envoyé : vérifiez la boîte de réception.",
+  "messagerie-a-ressaisir": "Le mot de passe de la boîte d'envoi doit être ressaisi (Administration → Paramètres → Messagerie), par exemple après la mise en ligne de l'application.",
   "messagerie-absente": "La boîte d'envoi n'est pas encore configurée (Administration → Paramètres → Messagerie).",
   "envoi-impossible": "L'e-mail n'a pas pu partir : vérifiez les réglages de la messagerie",
   "mot-de-passe-requis": "Indiquez le mot de passe de la boîte d'envoi.",
@@ -36,7 +37,7 @@ const MESSAGES: Record<string, string> = {
   "lignes-invalides": "Une ligne est invalide : vérifiez désignations, quantités et prix.",
   "lignes-vides": "Ajoutez au moins une ligne avec un montant.",
   "fichier-format": "Format de fichier non accepté (PDF, image, Word, Excel ou texte).",
-  "fichier-taille": "Fichier trop lourd : 5 Mo maximum.",
+  "fichier-taille": "Fichier trop lourd : 4 Mo maximum par envoi (les photos sont réduites automatiquement).",
   "fichier-absent": "Choisissez un fichier.",
   "statut-interdit": "Cette action n'est pas possible dans l'état actuel du document.",
   supprime: "Élément supprimé.",

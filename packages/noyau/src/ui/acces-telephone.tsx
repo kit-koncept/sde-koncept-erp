@@ -14,19 +14,27 @@ function adressesLocales(): string[] {
   return [...toutes.filter(privee), ...toutes.filter((a) => !privee(a))];
 }
 
+/** Adresse publique quand l'application est en ligne (Vercel ou APP_URL), sinon null (PC du bureau). */
+function adressePublique(): string | null {
+  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return null;
+}
+
 export async function AccesTelephone({ chemin = "/" }: { chemin?: string }) {
   const h = await headers();
   const hote = h.get("host") ?? "";
   const port = hote.includes(":") ? hote.split(":").pop() : "3000";
-  const ip = adressesLocales()[0];
-  if (!ip)
+  const publique = adressePublique();
+  const ip = publique ? null : adressesLocales()[0];
+  if (!publique && !ip)
     return (
       <p className="text-sm text-muted-foreground">
         Ce PC n&apos;est pas relié à un réseau local : branchez-le au Wi-Fi du
         bureau pour y accéder depuis un téléphone.
       </p>
     );
-  const url = `http://${ip}:${port}${chemin}`;
+  const url = publique ? `${publique}${chemin}` : `http://${ip}:${port}${chemin}`;
   const qr = await QRCode.toString(url, {
     type: "svg",
     margin: 1,
@@ -44,10 +52,11 @@ export async function AccesTelephone({ chemin = "/" }: { chemin?: string }) {
         </p>
         <p className="break-all font-mono text-accent-foreground">{url}</p>
         <p className="text-xs text-muted-foreground">
-          Le téléphone doit être connecté au Wi-Fi du bureau, et ce PC allumé
-          avec l&apos;application ouverte. Astuce : une fois la page ouverte, «
-          Ajouter à l&apos;écran d&apos;accueil » la transforme en icône comme
-          une application.
+          {publique
+            ? "Fonctionne partout avec une connexion internet. "
+            : "Le téléphone doit être connecté au Wi-Fi du bureau, et ce PC allumé avec l'application ouverte. "}
+          Astuce : une fois la page ouverte, « Ajouter à l&apos;écran d&apos;accueil » la transforme en icône comme une
+          application.
         </p>
       </div>
     </div>

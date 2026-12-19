@@ -9,6 +9,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Icone, type NomIcone } from "./icones";
 import { Cloche } from "./cloche";
+import { ReductionPhotos } from "./reduction-photos";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./shadcn/dropdown-menu";
 import { cn } from "./shadcn/utils";
 
@@ -246,6 +247,7 @@ export function Coque({ espaces, societe, utilisateur, deconnexion, agenda, chil
               )}
             </div>
             <Cloche agenda={agenda} />
+            <ReductionPhotos />
             <div className="lg:hidden">
               <MenuUtilisateur utilisateur={utilisateur} deconnexion={deconnexion} compact />
             </div>

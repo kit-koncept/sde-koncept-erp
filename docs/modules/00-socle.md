@@ -108,7 +108,14 @@ journaliser({ utilisateurId, action, entite, entiteId, details })
 - `lancer-sde-koncept.bat` lance désormais la version optimisée (`next start`), reconstruite automatiquement après
   chaque mise à jour.
 
+## Mise en ligne (1.8)
+Voir `docs/MISE-EN-LIGNE.md` : base Supabase (`DIRECT_URL` pour les migrations), mise en ligne Vercel depuis GitHub
+(`.github/workflows/mise-en-ligne.yml`, `scripts/deployer-base.cjs`), sécurisation Supabase (`scripts/securiser-supabase.sql`),
+réduction automatique des photos dans le navigateur (`@sdek/noyau/ui/reduction-photos`, montée dans la coque), 4 Mo par envoi.
+
 ## Historique
+- **1.8.0** (19/12/2026) — Préparation de la mise en ligne : Supabase, Vercel, organisation GitHub ; photos réduites
+  automatiquement ; mot de passe de messagerie à ressaisir signalé clairement ; copie des données du PC vers Supabase.
 - **1.7.0** (19/12/2026) — Messagerie (envoi d'e-mails), cloche d'alertes, accès depuis les téléphones du Wi-Fi
   (QR code), lancement en version optimisée.
 - **1.3.0** (21/11/2026) — Rôles personnalisables, Secrétariat et Chef de chantier, droits individuels ; logo ;

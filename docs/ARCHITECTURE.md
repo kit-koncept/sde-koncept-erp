@@ -64,6 +64,15 @@ Un module n'importe **que** depuis `@sdek/noyau/*` :
 | `@sdek/noyau/ui/graphiques` | Graphiques Recharts (client) : `GraphiqueAires`, `GraphiqueBarres`, `Anneau`, `MiniCourbe`, `Legende` |
 | `@sdek/noyau/ui/shadcn/*` | Composants shadcn/ui : `button`, `card`, `badge`, `progress`, `dropdown-menu`, `utils` (`cn`) |
 | `@sdek/noyau/ui/icones` | Icônes de l'interface (`Icone`, `NomIcone`) |
+| `@sdek/noyau/email` | `envoyerEmail({ a, cc, objet, texte, repondreA })` via la boîte configurée dans Paramètres → Messagerie (mot de passe chiffré en base), `messagerieConfiguree`, `emailValide` |
+| `@sdek/noyau/ui/acces-telephone` | Encart QR code pour ouvrir une page sur un téléphone du même Wi-Fi |
+
+### Sections de fiche et notifications
+- `sections` (dans `index.ts`) : un module ajoute un bloc sur la fiche d'un autre module (`cible: "tiers.fiche"`),
+  sans dépendance de données (ex. « Rendez-vous » de l'Agenda, « Documents de vente » des Ventes).
+- `notifications: (session) => Promise<Notification[]>` : alertes de l'utilisateur (`{ cle, titre, detail, quand, lien }`),
+  rassemblées par `/api/notifications` et affichées dans la **cloche** en haut de l'écran (actualisée chaque minute,
+  notification de l'ordinateur si l'utilisateur l'autorise).
 
 ### Tableau de bord d'accueil (grille bento)
 Un module ajoute un widget à la page d'accueil en déclarant un indicateur avec `tableau: "accueil"`,

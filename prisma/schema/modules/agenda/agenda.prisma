@@ -45,8 +45,10 @@ model AgendaEvenement {
   participants Json             @default("[]")
   recurrence   AgendaRecurrence @default(AUCUNE)
   finRecurrence DateTime?       @map("fin_recurrence")
-  /// Rappel X jours avant (apparaît dans « À venir »)
+  /// Rappel X jours avant (apparaît dans « À anticiper »)
   rappelJours  Int              @default(0) @map("rappel_jours")
+  /// Alerte X minutes avant (cloche de l'en-tête et notification) ; null = pas d'alerte
+  alerteMinutes Int?            @map("alerte_minutes")
   /// Fiche tiers et chantier liés (facultatif)
   tiersId      Int?             @map("tiers_id")
   chantierId   Int?             @map("chantier_id")

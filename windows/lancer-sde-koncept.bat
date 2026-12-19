@@ -14,7 +14,31 @@ if not defined DOSSIER (
   exit /b 1
 )
 cd /d "%DOSSIER%"
-echo L'application demarre : elle s'ouvrira dans le navigateur dans quelques secondes.
-echo Laissez cette fenetre ouverte pendant l'utilisation. Pour arreter : fermez-la.
-start "" /min cmd /c "timeout /t 12 >nul & start http://localhost:3000"
-call npm run dev
+REM --- Version optimisée de l'application : reconstruite seulement après une mise à jour
+set "REV="
+set "CONSTRUIT="
+for /f %%i in ('git rev-parse HEAD 2^>nul') do set "REV=%%i"
+if exist ".next\version-construite.txt" set /p CONSTRUIT=<".next\version-construite.txt"
+if not exist ".next\BUILD_ID" set "CONSTRUIT="
+if not "%REV%"=="%CONSTRUIT%" (
+  echo Preparation de l'application apres mise a jour : 2 a 5 minutes, une seule fois...
+  call npm run build
+  if errorlevel 1 (
+    echo ERREUR pendant la preparation. Faites une capture de cette fenetre et envoyez-la a Claude.
+    pause
+    exit /b 1
+  )
+  > ".next\version-construite.txt" echo %REV%
+)
+echo.
+echo ============================================================
+echo   L'application demarre et s'ouvrira dans le navigateur.
+echo   Laissez cette fenetre ouverte. Pour arreter : fermez-la.
+echo.
+echo   Sur les telephones (meme Wi-Fi que ce PC) : ouvrez
+echo   "Mon compte" dans l'application et scannez le QR code.
+echo   Si Windows demande l'autorisation du pare-feu pour Node.js,
+echo   cochez "Reseaux prives" puis "Autoriser".
+echo ============================================================
+start "" /min cmd /c "timeout /t 6 >nul & start http://localhost:3000"
+call npm run start:reseau

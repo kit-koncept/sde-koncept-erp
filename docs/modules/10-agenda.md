@@ -24,9 +24,18 @@ Une échéance dépassée et non soldée remonte au jour courant avec la mention
 | Nouvel événement / fiche d'un événement | `/agenda/evenements/…` | `agenda.saisir` (consultation : `agenda.voir`) |
 
 **Événement saisi** : titre, pilier, type (rendez-vous, réunion, échéance, rappel, tâche), début / fin ou journée
-entière, répétition (semaine, mois, trimestre, année, avec date de fin), **rappel X jours avant** (apparaît dans
-« À anticiper »), lieu, client et chantier liés, personnes concernées (aucune = tout le monde).
+entière, répétition (semaine, mois, trimestre, année, avec date de fin), **alerte** (de « au moment » à « 1 mois avant » ; à partir
+d'un jour, l'événement apparaît aussi dans « À anticiper »), lieu, client et chantier liés, personnes concernées (aucune = tout le monde).
 Chaque occurrence peut être marquée **« Fait »** (et remise à faire).
+
+## Agenda collaboratif (1.2)
+- Filtre **Toute l'équipe / Mes rendez-vous / Agenda de…** ; un événement sans participant concerne toute l'équipe.
+- **Alertes** : la cloche en haut de l'écran (actualisée chaque minute) liste les événements dont l'alerte est passée,
+  jusqu'à une heure après leur début, pour chaque personne concernée.
+- **Fiches tiers** : section « Rendez-vous » et bouton « Planifier un rendez-vous » (client, type et retour pré-remplis).
+- **Conflits** : la fiche d'un événement signale les rendez-vous qui se chevauchent pour les mêmes personnes (60 jours).
+- **Téléphone / Outlook** : `/api/modules/agenda/evenements/:id/ics` et `/api/modules/agenda/mes-rendez-vous.ics`
+  (6 mois, avec alertes) ; QR code d'accès sur la page Agenda et dans « Mon compte ».
 
 ## Indicateurs
 - Tableau **Global** : à faire aujourd'hui, par pilier, dont en retard.
@@ -36,7 +45,7 @@ Chaque occurrence peut être marquée **« Fait »** (et remise à faire).
 ## Données
 | Table | Contenu |
 |---|---|
-| `agenda_evenements` | Événements saisis (pilier, type, dates, récurrence, rappel, participants, tiers et chantier liés) |
+| `agenda_evenements` | Événements saisis (pilier, type, dates, récurrence, alerte en minutes, participants, tiers et chantier liés) |
 | `agenda_faits` | Occurrences marquées comme faites (une ligne par événement et par date) |
 
 Les rappels automatiques ne sont **pas copiés** : ils sont lus à chaque affichage dans les modules sources
@@ -45,4 +54,6 @@ toujours à jour. Pour les faire disparaître, on traite la cause (encaisser, pa
 
 ## Limites connues
 - Les rappels automatiques ne se « cochent » pas dans l'agenda : on les solde dans leur module.
-- Pas encore de notification par e-mail ou SMS (prévu si besoin dans une version suivante).
+- Pas de notification par e-mail ou SMS : les alertes s'affichent dans la cloche de l'application (et en notification
+  de l'ordinateur si elle est autorisée). Sur téléphone, l'agenda s'ouvre via le Wi-Fi du bureau, et les rendez-vous
+  s'ajoutent à l'agenda du téléphone par fichier .ics (pas de synchronisation automatique sans hébergement en ligne).

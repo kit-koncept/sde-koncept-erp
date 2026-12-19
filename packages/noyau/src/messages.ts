@@ -1,5 +1,11 @@
 // Messages affichés après une action (passés dans l'URL par un code court).
 const MESSAGES: Record<string, string> = {
+  "messagerie-enregistree": "Boîte d'envoi enregistrée. Envoyez un test pour vérifier.",
+  "test-envoye": "Message de test envoyé : vérifiez la boîte de réception.",
+  "messagerie-absente": "La boîte d'envoi n'est pas encore configurée (Administration → Paramètres → Messagerie).",
+  "envoi-impossible": "L'e-mail n'a pas pu partir : vérifiez les réglages de la messagerie",
+  "mot-de-passe-requis": "Indiquez le mot de passe de la boîte d'envoi.",
+  "email-invalide": "Adresse e-mail invalide.",
   // Succès
   enregistre: "Modifications enregistrées.",
   cree: "Élément créé.",

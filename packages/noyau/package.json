@@ -1,6 +1,6 @@
 {
   "name": "@sdek/noyau",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "description": "Noyau commun de la plateforme SDE Koncept : base de données, sécurité, droits, taxes, numérotation, journal, interface.",
   "exports": {
@@ -39,7 +39,10 @@
     "./ui/shadcn/card": "./src/ui/shadcn/card.tsx",
     "./ui/shadcn/dropdown-menu": "./src/ui/shadcn/dropdown-menu.tsx",
     "./ui/shadcn/progress": "./src/ui/shadcn/progress.tsx",
-    "./ui/shadcn/utils": "./src/ui/shadcn/utils.ts"
+    "./ui/shadcn/utils": "./src/ui/shadcn/utils.ts",
+    "./email": "./src/email.ts",
+    "./ui/cloche": "./src/ui/cloche.tsx",
+    "./ui/acces-telephone": "./src/ui/acces-telephone.tsx"
   },
   "peerDependencies": {
     "@prisma/client": "^6.10.0",
@@ -57,7 +60,13 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.525.0",
+    "nodemailer": "^7.0.5",
+    "qrcode": "^1.5.4",
     "recharts": "^2.15.4",
     "tailwind-merge": "^3.3.1"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^6.4.17",
+    "@types/qrcode": "^1.5.5"
   }
 }

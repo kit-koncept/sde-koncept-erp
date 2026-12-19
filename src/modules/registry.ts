@@ -79,3 +79,11 @@ export function entitesConnues(): { code: string; libelle: string }[] {
 export function sectionsPour(cible: string): (SectionFiche & { module: string })[] {
   return MODULES_INSTALLES.flatMap((m) => (m.sections ?? []).filter((x) => x.cible === cible).map((x) => ({ ...x, module: m.id }))).sort((a, b) => (a.ordre ?? 100) - (b.ordre ?? 100));
 }
+
+/** Alertes de l'utilisateur, toutes modules confondus (les plus proches d'abord). */
+export async function notificationsPour(session: Parameters<NonNullable<ModuleDef["notifications"]>>[0]) {
+  const listes = await Promise.all(
+    MODULES_INSTALLES.filter((m) => m.notifications).map((m) => m.notifications!(session).catch(() => [])),
+  );
+  return listes.flat().sort((a, b) => a.quand.localeCompare(b.quand));
+}

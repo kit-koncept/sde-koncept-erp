@@ -7,7 +7,7 @@ export const manifesteSocle: ManifesteModule = {
   numero: 0,
   nom: "Administration",
   description: "Société, utilisateurs, droits, taxes, numérotation, comptes de trésorerie, journal, tableaux de bord.",
-  version: "1.6.1",
+  version: "1.7.0",
   permissions: [
     { code: "tableau_de_bord.voir", libelle: "Accéder à la page d'accueil", rolesParDefaut: ["DIRECTION", "COMMERCIAL", "COMPTABLE", "SECRETARIAT", "TECHNIQUE", "CHEF_CHANTIER", "LECTURE"] },
     // Un droit par tableau de bord (DG et administrateur : tous d'office)
@@ -27,6 +27,7 @@ export const manifesteSocle: ManifesteModule = {
     { libelle: "Taxes", href: "/parametres/taxes", permission: "parametres.voir" },
     { libelle: "Numérotation", href: "/parametres/numerotation", permission: "parametres.voir" },
     { libelle: "Comptes de trésorerie", href: "/parametres/comptes", permission: "parametres.voir" },
+    { libelle: "Messagerie", href: "/parametres/messagerie", permission: "parametres.voir" },
     { libelle: "Utilisateurs", href: "/utilisateurs", permission: "utilisateurs.gerer" },
     { libelle: "Rôles", href: "/parametres/roles", permission: "utilisateurs.gerer" },
     { libelle: "Droits par rôle", href: "/parametres/droits", permission: "utilisateurs.gerer" },
@@ -40,6 +41,7 @@ export const manifesteSocle: ManifesteModule = {
     DroitRole: { libelle: "Droits par rôle", lien: "/parametres/droits" },
     Role: { libelle: "Rôle", lien: "/parametres/roles" },
     CompteTresorerie: { libelle: "Compte de trésorerie", lien: "/parametres/comptes" },
+    Messagerie: { libelle: "Messagerie", lien: "/parametres/messagerie" },
     DroitUtilisateur: { libelle: "Droits individuels", lien: "/utilisateurs/:id/droits" },
   },
 };

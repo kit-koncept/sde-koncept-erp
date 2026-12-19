@@ -19,9 +19,9 @@ Légende des statuts :
 
 | # | Module | Dépôt | Statut | Version | PR | Livré le | Validé le | Validé par |
 |---|--------|-------|--------|---------|----|----------|-----------|------------|
-| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.6.1 fusionné (à valider à l'usage) | 1.6.1 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) · [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 (1.4) | Davy |
-| 1 | Tiers : prospects, clients, fournisseurs, prestataires, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ✅ 1.3 validé | 1.3.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · [#2](https://github.com/kit-koncept/sde-module-tiers/pull/2) · [#3](https://github.com/kit-koncept/sde-module-tiers/pull/3) · [#4](https://github.com/kit-koncept/sde-module-tiers/pull/4) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) | 23/11/2026 | 29/11/2026 (1.3) | Davy |
-| 2 | Produits & tarifs (achat / vente, nomenclatures) | [`module/produits`](https://github.com/kit-koncept/kit-koncept/tree/module/produits) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.7.0 fusionné (à valider à l'usage) | 1.7.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) · [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) · [#13](https://github.com/kit-koncept/sde-koncept-erp/pull/13) | 23/11/2026 | 29/11/2026 (1.4) | Davy |
+| 1 | Tiers : prospects, clients, fournisseurs, prestataires, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ✅ 1.4 fusionné (à valider à l'usage) | 1.4.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · [#2](https://github.com/kit-koncept/sde-module-tiers/pull/2) · [#3](https://github.com/kit-koncept/sde-module-tiers/pull/3) · [#4](https://github.com/kit-koncept/sde-module-tiers/pull/4) · [#5](https://github.com/kit-koncept/sde-module-tiers/pull/5) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) | 23/11/2026 | 29/11/2026 (1.3) | Davy |
+| 2 | Produits & tarifs (achat / vente, nomenclatures) | [`module/produits`](https://github.com/kit-koncept/kit-koncept/tree/module/produits) | ✅ 1.2 fusionné (à valider à l'usage) | 1.2.0 | module [#22](https://github.com/kit-koncept/kit-koncept/pull/22) · plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) · [#13](https://github.com/kit-koncept/sde-koncept-erp/pull/13) | 23/11/2026 | 29/11/2026 (1.0) | Davy |
 | 3 | Stock (mouvements, valeur, rotation) | [`module/stock`](https://github.com/kit-koncept/kit-koncept/tree/module/stock) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
 | 4 | Ventes : devis → commande → acompte → BL → facture | [`module/ventes`](https://github.com/kit-koncept/kit-koncept/tree/module/ventes) | ✅ 1.1 fusionné | 1.1.x | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
 | 5 | Achats fournisseurs | [`module/achats`](https://github.com/kit-koncept/kit-koncept/tree/module/achats) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
@@ -29,7 +29,7 @@ Légende des statuts :
 | 7 | Trésorerie | [`module/tresorerie`](https://github.com/kit-koncept/kit-koncept/tree/module/tresorerie) | ✅ 1.1 fusionné | 1.1.x | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
 | 8 | Marges (brute, nette, résiduelle) & statistiques | [`module/marges`](https://github.com/kit-koncept/kit-koncept/tree/module/marges) | ✅ 1.1 fusionné | 1.1.x | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
 | 9 | Chantiers BTP (situations de travaux, réunions, photos, GED) | [`module/btp`](https://github.com/kit-koncept/kit-koncept/tree/module/btp) | ✅ 1.1 fusionné | 1.1.x | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
-| 10 | Agenda 360° & planning GANTT | [`module/agenda`](https://github.com/kit-koncept/kit-koncept/tree/module/agenda) | ✅ 1.1 fusionné | 1.1.x | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
+| 10 | Agenda 360° & planning GANTT | [`module/agenda`](https://github.com/kit-koncept/kit-koncept/tree/module/agenda) | ✅ 1.2 fusionné (à valider à l'usage) | 1.2.0 | module [#21](https://github.com/kit-koncept/kit-koncept/pull/21) · plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) · [#13](https://github.com/kit-koncept/sde-koncept-erp/pull/13) | 23/11/2026 | 29/11/2026 | Davy |
 
 ---
 
@@ -96,6 +96,39 @@ Remarques de la direction (12/11/2026), à respecter dans les modules concernés
 ---
 
 ## Journal des livraisons
+
+### Socle 1.7 — prestataires, agenda collaboratif, fiches techniques, e-mails · livré et fusionné le 19/12/2026 · à valider à l'usage
+Demandes de Davy (19/12) : 1. faire migrer des fournisseurs en prestataires ; 2. agenda collaboratif synchronisé entre
+collaborateurs, avec alertes et rappels, relié aux fiches, sur ordinateur et téléphone ; 3. fiches produits / fiches
+techniques dans « Catalogue » ; 4. envoyer des e-mails. Choix de Davy : l'application reste sur le PC (téléphones via le
+Wi-Fi du bureau) ; e-mail libre depuis une fiche.
+
+| Demande | Livré |
+|---|---|
+| Fournisseurs → prestataires | Bouton « Passer en prestataire » sur la fiche, ou cases à cocher dans la liste des fournisseurs puis « Passer la sélection en prestataires » (et l'inverse). Contacts, historique, documents et rendez-vous conservés ; nouveau numéro noté dans l'historique (Tiers 1.4) |
+| Agenda collaboratif | Filtre Toute l'équipe / Mes rendez-vous / Agenda de… ; alerte par rendez-vous (au moment → 1 mois avant) dans la **cloche** en haut de l'écran de chaque personne concernée ; section « Rendez-vous » + « Planifier un rendez-vous » sur chaque fiche client / prospect / partenaire ; avertissement de conflit (Agenda 1.2) |
+| Sur téléphone | L'application est servie sur le Wi-Fi du bureau : QR code dans « Mon compte » et dans l'Agenda ; « Ajouter à mon téléphone / Outlook » (.ics) pour un rendez-vous ou tous ses rendez-vous (6 mois, avec alertes) |
+| Fiches produits / techniques | Sur l'article : photos, caractéristiques techniques, documents joints (fiche fabricant, notice, certificat…) ; « Fiche technique » imprimable / PDF avec l'en-tête de la société, prix en option (Produits 1.2) |
+| E-mails | Paramètres → **Messagerie** (Gmail, Outlook, OVH ; mot de passe chiffré ; envoi de test) ; « Écrire un e-mail » sur chaque fiche tiers : destinataires de la fiche et des contacts, copie, signature, copie à soi, réponses dans votre boîte, envoi noté dans l'historique (Tiers 1.4) |
+
+Également : `lancer-sde-koncept.bat` lance la version optimisée (plus rapide), reconstruite automatiquement après une
+mise à jour ; `verifier:ergonomie` accepte `PAGES_EN_PLUS` pour contrôler aussi les pages de fiche.
+
+Modules : Tiers 1.4.0 ([PR #5](https://github.com/kit-koncept/sde-module-tiers/pull/5)), Agenda 1.2.0 ([PR #21](https://github.com/kit-koncept/kit-koncept/pull/21)), Produits 1.2.0 ([PR #22](https://github.com/kit-koncept/kit-koncept/pull/22)).
+
+**Vérifications** : 169 tests (3 nouveaux), typecheck, lint, compilation ✅ · `verifier:ergonomie` : 0 débordement sur 82 pages × 3 écrans ✅ ·
+navigateur : passage de 2 fournisseurs en prestataires (liste) puis d'un seul (fiche) ✅ ; boîte configurée + test reçu par un serveur
+de test ✅ ; e-mail depuis une fiche client reçu (destinataires, copie, répondre-à) et noté dans l'historique ✅ ; rendez-vous planifié
+depuis la fiche (pré-rempli), visible sur la fiche, alerte dans la cloche, .ics valide ✅ ; photo + PDF + 5 caractéristiques, fiche
+technique affichée et exportée en PDF ✅ ; QR code « Mon compte » ✅ ; aucune erreur dans la console ✅
+
+**À valider par Davy**
+- [ ] Paramètres → Messagerie configurée, e-mail de test reçu
+- [ ] Un e-mail envoyé depuis une fiche client, réponse reçue dans votre boîte
+- [ ] Des fournisseurs passés en prestataires
+- [ ] Un rendez-vous planifié depuis une fiche, alerte vue dans la cloche par la personne concernée
+- [ ] L'application ouverte sur un téléphone via le QR code (même Wi-Fi)
+- [ ] Une fiche technique d'article imprimée / enregistrée en PDF
 
 ### Socle 1.6.1 — plus aucune barre de défilement · livré et fusionné le 29/11/2026 · à valider à l'usage
 Remarque de Davy : barre de défilement dans le menu, tableaux serrés dans de petites cartes avec barre de défilement.

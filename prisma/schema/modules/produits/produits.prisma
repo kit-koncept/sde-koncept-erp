@@ -56,6 +56,8 @@ model ProduitsArticle {
   utiliseDans           ProduitsComposant[]      @relation("composant")
   prixGrilles           ProduitsPrixGrille[]
   historique            ProduitsHistoriquePrix[]
+  caracteristiques      ProduitsCaracteristique[]
+  fichiers              ProduitsFichier[]
 
   @@index([type, actif])
   @@index([categorieId])
@@ -127,4 +129,41 @@ model ProduitsHistoriquePrix {
 
   @@index([articleId, date])
   @@map("produits_historique_prix")
+}
+
+/// Caractéristique technique d'un article (fiche technique) : « Dimensions : 15 × 20 × 40 cm »
+model ProduitsCaracteristique {
+  id        Int             @id @default(autoincrement())
+  articleId Int             @map("article_id")
+  article   ProduitsArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  libelle   String
+  valeur    String
+  ordre     Int             @default(100)
+
+  @@index([articleId])
+  @@map("produits_caracteristiques")
+}
+
+enum ProduitsNatureFichier {
+  PHOTO
+  DOCUMENT
+}
+
+/// Photo ou document (fiche technique du fabricant, notice, certificat…) joint à un article
+model ProduitsFichier {
+  id        Int                   @id @default(autoincrement())
+  articleId Int                   @map("article_id")
+  article   ProduitsArticle       @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  nature    ProduitsNatureFichier
+  nom       String
+  type      String
+  taille    Int
+  contenu   Bytes
+  /// Photo affichée en premier (fiche, catalogue)
+  principale Boolean              @default(false)
+  creeLe    DateTime              @default(now()) @map("cree_le")
+  parId     String?               @map("par_id")
+
+  @@index([articleId, nature])
+  @@map("produits_fichiers")
 }

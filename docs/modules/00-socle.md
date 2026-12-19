@@ -98,7 +98,19 @@ journaliser({ utilisateurId, action, entite, entiteId, details })
 - **Journal** : filtres utilisateur, action, élément, période ; détails en clair ; lien vers l'élément.
 - Les modules déclarent leurs **compteurs de numérotation** (`sequences`) et les **noms de leurs éléments** (`entites`) dans le manifeste.
 
+## Messagerie, alertes, accès téléphone (1.7)
+- **Paramètres → Messagerie** : serveur d'envoi (préréglages Gmail, Outlook / Microsoft 365, OVH), adresse de l'expéditeur,
+  mot de passe chiffré (AES-256-GCM, jamais réaffiché), envoi d'un test. Réservé à `parametres.gerer`.
+- **Cloche** en haut de l'écran : alertes fournies par les modules (`notifications`), actualisées chaque minute.
+- **Téléphones du bureau** : `npm run start:reseau` (utilisé par `lancer-sde-koncept.bat`) sert l'application sur le
+  réseau local ; « Mon compte » affiche l'adresse et un QR code. Le cookie de session n'exige HTTPS que si
+  l'application est servie en HTTPS.
+- `lancer-sde-koncept.bat` lance désormais la version optimisée (`next start`), reconstruite automatiquement après
+  chaque mise à jour.
+
 ## Historique
+- **1.7.0** (19/12/2026) — Messagerie (envoi d'e-mails), cloche d'alertes, accès depuis les téléphones du Wi-Fi
+  (QR code), lancement en version optimisée.
 - **1.3.0** (21/11/2026) — Rôles personnalisables, Secrétariat et Chef de chantier, droits individuels ; logo ;
   pagination 10 ; numérotation compacte ; journal filtrable et lisible ; séquences et entités déclarées par les modules.
 - **1.2.0** (12/11/2026) — Rôle Direction générale ; gestion des utilisateurs réservée ; légende des droits ;

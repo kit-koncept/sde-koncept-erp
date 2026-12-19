@@ -37,6 +37,12 @@ git submodule sync --recursive
 git submodule update --init --recursive --force
 if errorlevel 1 goto erreur
 
+REM Version 1.8 : la configuration doit contenir DIRECT_URL (même valeur que DATABASE_URL sur le PC)
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$f = Join-Path (Get-Location) '.env'; $l = [IO.File]::ReadAllLines($f);" ^
+  "if (-not ($l -match '^DIRECT_URL=')) { $d = $l | Where-Object { $_ -match '^DATABASE_URL=' } | Select-Object -First 1;" ^
+  "if ($d) { [IO.File]::AppendAllText($f, [Environment]::NewLine + ($d -replace '^DATABASE_URL=', 'DIRECT_URL=') + [Environment]::NewLine) } }"
+
 echo [4/6] Installation des composants...
 call npm install --no-audit --no-fund
 if errorlevel 1 goto erreur

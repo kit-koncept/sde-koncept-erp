@@ -12,7 +12,8 @@ export const TYPES_DOCUMENTS = [
   "text/plain",
 ] as const;
 
-export const TAILLE_MAX_FICHIER = 5 * 1024 * 1024; // 5 Mo
+/** 4 Mo : Vercel refuse les envois de plus de 4,5 Mo (fichiers + champs du formulaire). */
+export const TAILLE_MAX_FICHIER = 4 * 1024 * 1024; // 4 Mo
 
 export type FichierLu = { nom: string; type: string; taille: number; contenu: Buffer };
 

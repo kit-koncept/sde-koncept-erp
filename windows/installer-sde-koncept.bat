@@ -58,7 +58,8 @@ echo.
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$p = Read-Host 'Mot de passe de l''utilisateur postgres (choisi a l''installation de PostgreSQL)';" ^
   "$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b);" ^
-  "$lignes = @('DATABASE_URL=postgresql://postgres:' + [uri]::EscapeDataString($p) + '@localhost:5432/sde_koncept?schema=public'," ^
+  "$url = 'postgresql://postgres:' + [uri]::EscapeDataString($p) + '@localhost:5432/sde_koncept?schema=public';" ^
+  "$lignes = @('DATABASE_URL=' + $url, 'DIRECT_URL=' + $url," ^
   "'AUTH_SECRET=' + [Convert]::ToBase64String($b), 'SEED_ADMIN_EMAIL=admin@sdekoncept.com', 'SEED_ADMIN_PASSWORD=ChangerMoi-2026');" ^
   "[IO.File]::WriteAllLines((Join-Path (Get-Location) '.env'), $lignes)"
 if not exist .env goto erreur

@@ -27,4 +27,5 @@ jobs:
       - run: npm run build
         env:
           DATABASE_URL: postgresql://x:x@localhost:5432/x
+          DIRECT_URL: postgresql://x:x@localhost:5432/x
           AUTH_SECRET: cle-de-test-uniquement-pour-la-compilation-ci

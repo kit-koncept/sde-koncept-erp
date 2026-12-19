@@ -37,7 +37,7 @@ export type EmailAEnvoyer = {
   pieces?: { nom: string; contenu: Buffer; type?: string }[];
 };
 
-export type ResultatEnvoi = { ok: true; id: string } | { ok: false; erreur: "messagerie-absente" | "envoi-impossible"; detail?: string };
+export type ResultatEnvoi = { ok: true; id: string } | { ok: false; erreur: "messagerie-absente" | "messagerie-a-ressaisir" | "envoi-impossible"; detail?: string };
 
 /** La messagerie est-elle configurée ? */
 export async function messagerieConfiguree(): Promise<boolean> {
@@ -58,12 +58,19 @@ const html = (t: string) =>
 export async function envoyerEmail(m: EmailAEnvoyer): Promise<ResultatEnvoi> {
   const conf = await db.messagerie.findUnique({ where: { id: 1 } });
   if (!conf) return { ok: false, erreur: "messagerie-absente" };
+  let motDePasse: string;
+  try {
+    motDePasse = dechiffrer(conf.motDePasseChiffre);
+  } catch {
+    // Chiffré avec une autre clé AUTH_SECRET (ex. application installée ailleurs) : à ressaisir.
+    return { ok: false, erreur: "messagerie-a-ressaisir" };
+  }
   try {
     const transport = nodemailer.createTransport({
       host: conf.hote,
       port: conf.port,
       secure: conf.securise,
-      auth: { user: conf.utilisateur, pass: dechiffrer(conf.motDePasseChiffre) },
+      auth: { user: conf.utilisateur, pass: motDePasse },
       connectionTimeout: 15_000,
     });
     const info = await transport.sendMail({

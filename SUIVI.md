@@ -19,7 +19,7 @@ Légende des statuts :
 
 | # | Module | Dépôt | Statut | Version | PR | Livré le | Validé le | Validé par |
 |---|--------|-------|--------|---------|----|----------|-----------|------------|
-| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.7.0 fusionné (à valider à l'usage) | 1.7.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) · [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) · [#13](https://github.com/kit-koncept/sde-koncept-erp/pull/13) | 23/11/2026 | 29/11/2026 (1.4) | Davy |
+| 0 | Socle (plateforme hôte) | `sde-koncept-erp` | ✅ 1.8.0 fusionné (mise en ligne en cours) | 1.8.0 | [#1](https://github.com/kit-koncept/sde-koncept-erp/pull/1) · [#2](https://github.com/kit-koncept/sde-koncept-erp/pull/2) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) · [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) · [#13](https://github.com/kit-koncept/sde-koncept-erp/pull/13) | 23/11/2026 | 29/11/2026 (1.4) | Davy |
 | 1 | Tiers : prospects, clients, fournisseurs, prestataires, contacts | [`sde-module-tiers`](https://github.com/kit-koncept/sde-module-tiers) | ✅ 1.4 fusionné (à valider à l'usage) | 1.4.0 | module [#1](https://github.com/kit-koncept/sde-module-tiers/pull/1) · [#2](https://github.com/kit-koncept/sde-module-tiers/pull/2) · [#3](https://github.com/kit-koncept/sde-module-tiers/pull/3) · [#4](https://github.com/kit-koncept/sde-module-tiers/pull/4) · [#5](https://github.com/kit-koncept/sde-module-tiers/pull/5) · plateforme [#3](https://github.com/kit-koncept/sde-koncept-erp/pull/3) · [#4](https://github.com/kit-koncept/sde-koncept-erp/pull/4) · [#5](https://github.com/kit-koncept/sde-koncept-erp/pull/5) | 23/11/2026 | 29/11/2026 (1.3) | Davy |
 | 2 | Produits & tarifs (achat / vente, nomenclatures) | [`module/produits`](https://github.com/kit-koncept/kit-koncept/tree/module/produits) | ✅ 1.2 fusionné (à valider à l'usage) | 1.2.0 | module [#22](https://github.com/kit-koncept/kit-koncept/pull/22) · plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) · [#13](https://github.com/kit-koncept/sde-koncept-erp/pull/13) | 23/11/2026 | 29/11/2026 (1.0) | Davy |
 | 3 | Stock (mouvements, valeur, rotation) | [`module/stock`](https://github.com/kit-koncept/kit-koncept/tree/module/stock) | ✅ 1.0 validé | 1.0.0 | plateforme [#6](https://github.com/kit-koncept/sde-koncept-erp/pull/6) | 23/11/2026 | 29/11/2026 | Davy |
@@ -96,6 +96,33 @@ Remarques de la direction (12/11/2026), à respecter dans les modules concernés
 ---
 
 ## Journal des livraisons
+
+### Socle 1.8 — préparation de la mise en ligne (Supabase, Vercel, organisation GitHub) · 19/12/2026 · en cours
+Demande de Davy : passer à l'étape de collaboration — configuration de Supabase, organisation GitHub pour les intervenants.
+Choix de Davy : dépôts déplacés dans l'organisation `prod-kitkoncept` et rendus privés ; données du PC copiées vers Supabase ;
+application en ligne sur Vercel ; `dav-lbv` invité avec tous les droits.
+
+Livré dans le code :
+- Base : `directUrl` (migrations via le « Session pooler » Supabase) ; `scripts/securiser-supabase.sql` (aucun droit pour les
+  rôles publics de Supabase, RLS sur toutes les tables, rejoué à chaque mise en ligne) — testé sur une base imitant Supabase : 64/64 tables protégées, 0 droit public.
+- Mise en ligne : `.github/workflows/mise-en-ligne.yml` (après la vérification de `main`) → `scripts/deployer-base.cjs`
+  (migrations, données de départ, droits, sécurisation) → construction → Vercel (`cdg1`, Paris). Projet Vercel `sde-koncept-erp` créé
+  (Node 22 ; protection Vercel limitée aux versions de test, l'application garde sa propre connexion).
+- `windows/copier-vers-supabase.bat` : copie tout ou rien de la base du PC vers Supabase (vérifie base du PC à jour et Supabase vide, contrôle les nombres) — cycle testé ici.
+- Photos réduites automatiquement dans le navigateur (photo de 14 Mo → 1,3 Mo dans le pire des cas) ; envoi > 4 Mo bloqué avec un message clair (limite de Vercel).
+- Messagerie : message clair si le mot de passe doit être ressaisi après la mise en ligne. QR code « Mon compte » : adresse en ligne.
+- Modules : Produits 1.2.1, Chantiers 1.1.2, Achats 1.0.2 (textes et limites à 4 Mo).
+- Guide : `docs/MISE-EN-LIGNE.md`.
+
+**Vérifications** : 169 tests, typecheck, lint, compilation ✅ · `verifier:ergonomie` : 0 débordement ✅ · navigateur : réduction de photo et blocage d'un PDF de 5 Mo ✅
+
+**Étapes restantes**
+- [ ] Dépôts privés et déplacés dans `prod-kitkoncept` ; accès Claude installé sur l'organisation ; `dav-lbv` invité (propriétaire)
+- [ ] Secrets d'organisation `PLATEFORME_TOKEN` et `VERCEL_TOKEN`
+- [ ] Adresses des sous-modules et des vérifications mises à jour vers `prod-kitkoncept`
+- [ ] Copie des données vers Supabase (`copier-vers-supabase.bat`) ; Data API désactivée
+- [ ] Variables Vercel (DATABASE_URL, DIRECT_URL, AUTH_SECRET) ; première mise en ligne ; test de connexion
+- [ ] Messagerie ressaisie en ligne ; offre Vercel Pro avant l'usage réel
 
 ### Socle 1.7 — prestataires, agenda collaboratif, fiches techniques, e-mails · livré et fusionné le 19/12/2026 · à valider à l'usage
 Demandes de Davy (19/12) : 1. faire migrer des fournisseurs en prestataires ; 2. agenda collaboratif synchronisé entre

@@ -1,0 +1,68 @@
+# Mise en ligne sur Vercel, après une vérification réussie de main (ou à la demande).
+# Les modules sont des dépôts privés (sous-modules) : Vercel ne sait pas les récupérer seul,
+# l'application est donc construite ici puis envoyée toute prête (« prebuilt »).
+#
+# Secrets d'organisation nécessaires (github.com/organizations/prod-kitkoncept/settings/secrets/actions) :
+#   PLATEFORME_TOKEN : jeton GitHub en lecture sur les dépôts de l'organisation (sous-modules)
+#   VERCEL_TOKEN     : jeton Vercel (vercel.com/account/settings/tokens)
+# Les secrets de la base (DATABASE_URL, DIRECT_URL, AUTH_SECRET) restent dans Vercel uniquement.
+name: Mise en ligne
+
+on:
+  workflow_run:
+    workflows: ["Vérification"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+env:
+  VERCEL_ORG_ID: team_mpV5TzwqoK0Gyoqc1rf3YKML
+  VERCEL_PROJECT_ID: prj_RosUdKYgKTRxmjecAW3U1G2EX98A
+
+jobs:
+  deployer:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Jeton Vercel présent ?
+        id: jeton
+        env:
+          T: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$T" ]; then
+            echo "::notice::Secret VERCEL_TOKEN absent : mise en ligne ignorée."
+            echo "actif=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "actif=oui" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.jeton.outputs.actif == 'oui'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          submodules: recursive
+          token: ${{ secrets.PLATEFORME_TOKEN || secrets.MODULES_TOKEN || github.token }}
+      - if: steps.jeton.outputs.actif == 'oui'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.jeton.outputs.actif == 'oui'
+        run: npm ci
+      - name: Réglages et variables de production (Vercel)
+        if: steps.jeton.outputs.actif == 'oui'
+        run: npx --yes vercel@latest pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
+      - name: Base de données (migrations, données de départ, sécurisation)
+        if: steps.jeton.outputs.actif == 'oui'
+        run: node scripts/deployer-base.cjs .vercel/.env.production.local
+      - name: Construction
+        if: steps.jeton.outputs.actif == 'oui'
+        run: npx --yes vercel@latest build --prod --token="${{ secrets.VERCEL_TOKEN }}"
+      - name: Mise en ligne
+        if: steps.jeton.outputs.actif == 'oui'
+        run: |
+          url=$(npx --yes vercel@latest deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}")
+          echo "Application en ligne : $url" >> "$GITHUB_STEP_SUMMARY"

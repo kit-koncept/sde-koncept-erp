@@ -18,8 +18,8 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@sdek/noyau", ...paquetsModules()],
   // bcryptjs et Prisma tournent uniquement côté serveur (Node.js).
   serverExternalPackages: ["@prisma/client", "bcryptjs", "nodemailer", "qrcode"],
-  // Envoi de fichiers : logo, photos et fiches techniques des articles, documents de chantier (10 Mo max par fichier)
-  experimental: { serverActions: { bodySizeLimit: "12mb" } },
+  // Envoi de fichiers : 4 Mo par envoi (limite de Vercel : 4,5 Mo). Les photos sont réduites dans le navigateur.
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
 };
 
 export default nextConfig;

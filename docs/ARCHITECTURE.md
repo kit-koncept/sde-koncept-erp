@@ -55,7 +55,7 @@ Un module n'importe **que** depuis `@sdek/noyau/*` :
 | `@sdek/noyau/documents` | Lignes de documents : `calculerDocument`, `lireLignes`, `lireMontant`, `MODES_REGLEMENT`, `statutPaiement` |
 | `@sdek/noyau/referentiels` | `taxesActives`, `comptesTresorerie`, `societe`, `nomsUtilisateurs`, `utilisateursActifs` |
 | `@sdek/noyau/dates` | Dates à l'heure du Gabon : `date`, `dateSaisie`, `valeurDate`, `joursEntre`… |
-| `@sdek/noyau/fichiers` | `lireFichier`, `reponseFichier` (pièces jointes ≤ 5 Mo stockées en base) |
+| `@sdek/noyau/fichiers` | `lireFichier`, `reponseFichier` (pièces jointes ≤ 4 Mo stockées en base : limite des envois en ligne) |
 | `@sdek/noyau/ui/editeur-lignes` | Éditeur de lignes (client) avec totaux et taxes en direct |
 | `@sdek/noyau/ui/document` | Mise en page imprimable : `EnTeteDocument`, `TableauLignes`, `BlocTotaux`, `PiedDocument`, `montantEnLettres` |
 | `@sdek/noyau/ui/bouton-imprimer` | Bouton « Imprimer / PDF » |
@@ -65,6 +65,7 @@ Un module n'importe **que** depuis `@sdek/noyau/*` :
 | `@sdek/noyau/ui/shadcn/*` | Composants shadcn/ui : `button`, `card`, `badge`, `progress`, `dropdown-menu`, `utils` (`cn`) |
 | `@sdek/noyau/ui/icones` | Icônes de l'interface (`Icone`, `NomIcone`) |
 | `@sdek/noyau/email` | `envoyerEmail({ a, cc, objet, texte, repondreA })` via la boîte configurée dans Paramètres → Messagerie (mot de passe chiffré en base), `messagerieConfiguree`, `emailValide` |
+| `@sdek/noyau/ui/reduction-photos` | Réduction automatique des photos avant envoi (montée une fois dans la coque, rien à faire dans les modules) |
 | `@sdek/noyau/ui/acces-telephone` | Encart QR code pour ouvrir une page sur un téléphone du même Wi-Fi |
 
 ### Sections de fiche et notifications

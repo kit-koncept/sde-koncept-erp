@@ -8,6 +8,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Icone, type NomIcone } from "./icones";
+import { Cloche } from "./cloche";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./shadcn/dropdown-menu";
 import { cn } from "./shadcn/utils";
 
@@ -244,11 +245,7 @@ export function Coque({ espaces, societe, utilisateur, deconnexion, agenda, chil
                 </>
               )}
             </div>
-            {agenda && (
-              <Link href={agenda} title="Agenda" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-foreground/70 shadow-sm transition hover:text-foreground">
-                <Icone nom="agenda" className="h-[18px] w-[18px]" />
-              </Link>
-            )}
+            <Cloche agenda={agenda} />
             <div className="lg:hidden">
               <MenuUtilisateur utilisateur={utilisateur} deconnexion={deconnexion} compact />
             </div>

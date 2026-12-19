@@ -119,7 +119,25 @@ export type Indicateur = {
   Composant: (props: { periode: Periode; session: SessionUtilisateur }) => ReactNode | Promise<ReactNode>;
 };
 
-export type ModuleDef = ManifesteModule & { routes: RouteModule[]; api?: RouteApi[]; indicateurs?: Indicateur[]; sections?: SectionFiche[] };
+/** Alerte personnelle affichée dans la cloche de l'en-tête (et en notification sur l'ordinateur). */
+export type Notification = {
+  /** Identifiant stable (une même alerte n'est notifiée qu'une fois) */
+  cle: string;
+  titre: string;
+  detail?: string;
+  /** Moment de l'événement concerné */
+  quand: string;
+  lien: string;
+};
+
+export type ModuleDef = ManifesteModule & {
+  routes: RouteModule[];
+  api?: RouteApi[];
+  indicateurs?: Indicateur[];
+  sections?: SectionFiche[];
+  /** Alertes de l'utilisateur connecté (rendez-vous qui approchent…). */
+  notifications?: (session: SessionUtilisateur) => Promise<Notification[]>;
+};
 
 /**
  * Trouve la route correspondant aux segments d'URL.

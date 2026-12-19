@@ -77,3 +77,11 @@ Prisma vers le socle (règle d'indépendance des modules).
 - **Liens** : email → messagerie, site web → navigateur, WhatsApp → wa.me.
 - **« Enregistrer et créer un autre »** et bouton **« Nouveau … »** sur chaque fiche.
 - Listes : 10 lignes par page.
+
+## Changement de catégorie et e-mails (1.4)
+- **Fournisseur ↔ prestataire** : bouton sur la fiche, ou cases à cocher dans la liste puis « Passer la sélection en
+  prestataires / fournisseurs ». Nouveau numéro (`prochainNumeroDocument`), échange « Note » ajouté à l'historique,
+  contacts, documents et rendez-vous conservés (ils pointent sur l'identifiant de la fiche).
+- **Écrire un e-mail** (`/tiers/fiches/:id/email`, droit `tiers.voir`) : destinataires parmi l'adresse de la fiche et celles
+  des contacts, autres adresses, copie, objet, message signé ; « répondre à » = l'utilisateur ; copie à soi en option.
+  L'envoi crée un échange de type « Email » dans l'historique. Nécessite une boîte configurée (Paramètres → Messagerie).

@@ -54,7 +54,8 @@ call npm run modules:droits
 if errorlevel 1 goto erreur
 echo.
 echo ============================================================
-echo   Mise a jour terminee. Lancez lancer-sde-koncept.bat.
+echo   Mise a jour terminee. Lancez lancer-sde-koncept.bat :
+echo   au premier lancement, l'application se prepare (2 a 5 minutes).
 echo ============================================================
 pause
 exit /b 0

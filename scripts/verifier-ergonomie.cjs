@@ -33,6 +33,8 @@ const ECRANS = [
         for (const o of await p.$$eval('nav[aria-label="Pages du module"] a', (as) => as.map((a) => a.getAttribute("href").split("?")[0]))) toutes.add(o);
       }
       FORMULAIRES.forEach((f) => toutes.add(f));
+      // Pages liées à une fiche (ex. PAGES_EN_PLUS=/tiers/fiches/4,/produits/articles/1)
+      (process.env.PAGES_EN_PLUS ?? "").split(",").map((x) => x.trim()).filter(Boolean).forEach((x) => toutes.add(x));
       pages = [...toutes];
     }
     for (const u of pages) {

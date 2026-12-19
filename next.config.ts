@@ -17,9 +17,9 @@ function paquetsModules(): string[] {
 const nextConfig: NextConfig = {
   transpilePackages: ["@sdek/noyau", ...paquetsModules()],
   // bcryptjs et Prisma tournent uniquement côté serveur (Node.js).
-  serverExternalPackages: ["@prisma/client", "bcryptjs"],
-  // Envoi de fichiers (logo, plus tard photos et documents)
-  experimental: { serverActions: { bodySizeLimit: "2mb" } },
+  serverExternalPackages: ["@prisma/client", "bcryptjs", "nodemailer", "qrcode"],
+  // Envoi de fichiers : logo, photos et fiches techniques des articles, documents de chantier (10 Mo max par fichier)
+  experimental: { serverActions: { bodySizeLimit: "12mb" } },
 };
 
 export default nextConfig;

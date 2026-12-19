@@ -59,5 +59,14 @@ Sans `produits.couts`, une personne ne voit ni les prix d'achat, ni les coûts, 
 `catalogueDocuments({ usage: "vente" | "achat", tiersId })` (articles pour l'éditeur de lignes, au prix de la grille du client),
 `chargerCouts()`, `grilleDuClient()`, `articlesParId()`, `articlesGeresEnStock()`.
 
+## Fiche produit et fiche technique (1.2)
+- Sur la fiche article : **photos** (la première est la photo principale, modifiable), **caractéristiques techniques**
+  (libellé / valeur, ordre de saisie) et **documents joints** (PDF, Word, Excel, images ; 10 Mo max ; stockés en base).
+- **Fiche technique** (`/produits/articles/:id/fiche-technique`) : document imprimable / PDF avec l'en-tête de la société ;
+  le prix de vente n'apparaît que si on clique « Afficher le prix ».
+- Tables `produits_caracteristiques` et `produits_fichiers` ; fichiers servis par `/api/modules/produits/fichiers/:id`.
+
 ## Historique
+- **1.2.0** (19/12/2026) — Photos, caractéristiques techniques, documents joints, fiche technique imprimable.
+- **1.1.0** (29/11/2026) — Services pour le module Stock (création d'article depuis une entrée de stock).
 - **1.0.0** (21/11/2026) — Première livraison.

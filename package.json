@@ -18,7 +18,8 @@
     "modules:droits": "tsx scripts/modules-droits.ts",
     "postinstall": "prisma generate",
     "module:nouveau": "tsx scripts/nouveau-module.ts",
-    "verifier:ergonomie": "node scripts/verifier-ergonomie.cjs"
+    "verifier:ergonomie": "node scripts/verifier-ergonomie.cjs",
+    "start:reseau": "next start --hostname 0.0.0.0 --port 3000"
   },
   "prisma": {
     "schema": "prisma/schema",

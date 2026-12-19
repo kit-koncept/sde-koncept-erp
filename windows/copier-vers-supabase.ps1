@@ -63,10 +63,13 @@ Write-Host "Copiez l'adresse affichee (elle commence par postgresql://postgres.)
 $adresse = (Read-Host "Adresse Session pooler").Trim()
 if ($adresse -notmatch '^postgres(ql)?://') { Arret "Ce n'est pas une adresse de connexion PostgreSQL." }
 if ($adresse -notmatch 'pooler\.supabase\.com:5432') { Arret "Il faut l'adresse 'Session pooler' (port 5432, ...pooler.supabase.com)." }
-$sb = [uri]($adresse -replace '\[YOUR-PASSWORD\]', 'x')
+# Supabase affiche le mot de passe sous la forme [YOUR-PASSWORD] ou [YOUR-DATABASE-PASSWORD] selon les versions
+$marque = '\[[A-Z-]*PASSWORD[A-Z-]*\]'
+$aRemplacer = $adresse -match $marque
+$sb = [uri]($adresse -replace $marque, 'x')
 $sbUser = [uri]::UnescapeDataString($sb.UserInfo.Split(':')[0])
 $sbMdp = $null
-if ($adresse -notmatch '\[YOUR-PASSWORD\]' -and $sb.UserInfo.Contains(':')) { $sbMdp = [uri]::UnescapeDataString(($sb.UserInfo.Split(':', 2))[1]) }
+if (-not $aRemplacer -and $sb.UserInfo.Contains(':')) { $sbMdp = [uri]::UnescapeDataString(($sb.UserInfo.Split(':', 2))[1]) }
 if (-not $sbMdp) {
   $s = Read-Host "Mot de passe de la base Supabase (rien ne s'affiche, c'est normal)" -AsSecureString
   $sbMdp = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))

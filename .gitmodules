@@ -1,39 +1,39 @@
 [submodule "modules/tiers"]
 	path = modules/tiers
-	url = https://github.com/kit-koncept/sde-module-tiers
+	url = https://github.com/prod-kitkoncept/sde-module-tiers
 [submodule "modules/produits"]
 	path = modules/produits
-	url = https://github.com/kit-koncept/kit-koncept
+	url = https://github.com/prod-kitkoncept/kit-koncept
 	branch = module/produits
 [submodule "modules/stock"]
 	path = modules/stock
-	url = https://github.com/kit-koncept/kit-koncept
+	url = https://github.com/prod-kitkoncept/kit-koncept
 	branch = module/stock
 [submodule "modules/ventes"]
 	path = modules/ventes
-	url = https://github.com/kit-koncept/kit-koncept
+	url = https://github.com/prod-kitkoncept/kit-koncept
 	branch = module/ventes
 [submodule "modules/achats"]
 	path = modules/achats
-	url = https://github.com/kit-koncept/kit-koncept
+	url = https://github.com/prod-kitkoncept/kit-koncept
 	branch = module/achats
 [submodule "modules/frais"]
 	path = modules/frais
-	url = https://github.com/kit-koncept/kit-koncept
+	url = https://github.com/prod-kitkoncept/kit-koncept
 	branch = module/frais
 [submodule "modules/tresorerie"]
 	path = modules/tresorerie
-	url = https://github.com/kit-koncept/kit-koncept
+	url = https://github.com/prod-kitkoncept/kit-koncept
 	branch = module/tresorerie
 [submodule "modules/marges"]
 	path = modules/marges
-	url = https://github.com/kit-koncept/kit-koncept
+	url = https://github.com/prod-kitkoncept/kit-koncept
 	branch = module/marges
 [submodule "modules/btp"]
 	path = modules/btp
-	url = https://github.com/kit-koncept/kit-koncept
+	url = https://github.com/prod-kitkoncept/kit-koncept
 	branch = module/btp
 [submodule "modules/agenda"]
 	path = modules/agenda
-	url = https://github.com/kit-koncept/kit-koncept
+	url = https://github.com/prod-kitkoncept/kit-koncept
 	branch = module/agenda
